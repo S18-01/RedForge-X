@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+*.db
+*.sqlite
+.env
+
+*.egg-info/
+frontend/node_modules/
+frontend/.next/
+frontend/.env*
+frontend/coverage/
+*.log
