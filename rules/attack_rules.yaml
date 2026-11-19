@@ -1,0 +1,71 @@
+﻿version: 1
+rules:
+  - id: web_sqli
+    name: SQL Injection
+    keywords: ["sql injection", "sqli"]
+    technique: "T1190"
+    access: user
+    base_probability: 0.55
+
+  - id: web_rce
+    name: Web Remote Code Execution
+    keywords: ["remote code execution", "command injection", "rce"]
+    technique: "T1190"
+    access: user
+    base_probability: 0.60
+
+  - id: smb_rce
+    name: SMB Remote Code Execution
+    keywords: ["ms17-010", "eternalblue", "smb remote code execution"]
+    technique: "T1210"
+    access: admin
+    base_probability: 0.65
+
+  - id: ssh_weak_auth
+    name: SSH Weak Authentication
+    keywords: ["ssh weak password", "ssh default credentials"]
+    technique: "T1110"
+    access: user
+    base_probability: 0.25
+
+  - id: ftp_backdoor
+    name: FTP Backdoor
+    keywords: ["vsftpd backdoor", "ftp backdoor"]
+    technique: "T1190"
+    access: root
+    base_probability: 0.80
+
+  - id: samba_usermap
+    name: Samba Username Map Script
+    keywords: ["username map script", "samba command execution"]
+    technique: "T1210"
+    access: root
+    base_probability: 0.65
+
+  - id: rdp_rce
+    name: RDP Remote Code Execution
+    keywords: ["bluekeep", "rdp remote code execution"]
+    technique: "T1210"
+    access: admin
+    base_probability: 0.55
+
+  - id: local_privesc
+    name: Local Privilege Escalation
+    keywords: ["dirty cow", "local privilege escalation"]
+    technique: "T1068"
+    access: root
+    base_probability: 0.50
+
+  - id: exposed_credentials
+    name: Exposed Credentials
+    keywords: ["cleartext credentials", "password sent in cleartext"]
+    technique: "T1552"
+    access: user
+    base_probability: 0.40
+
+  - id: insecure_telnet
+    name: Insecure Telnet
+    keywords: ["telnet service", "unencrypted telnet"]
+    technique: "T1040"
+    access: none
+    base_probability: 0.20

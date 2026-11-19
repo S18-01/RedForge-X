@@ -1,0 +1,40 @@
+﻿scenario: redforge-demo-attack-path
+synthetic: true
+
+zones:
+  internet:
+    hosts: []
+  dmz:
+    hosts:
+      - 10.10.1.10
+  corp:
+    hosts:
+      - 10.10.2.10
+  data:
+    hosts:
+      - 10.10.3.10
+
+flows:
+  - id: internet-to-dmz
+    source: internet
+    destination: dmz
+    ports: [80, 443]
+  - id: dmz-to-corp
+    source: dmz
+    destination: corp
+    ports: [445]
+  - id: corp-to-data
+    source: corp
+    destination: data
+    ports: [445]
+
+crown_jewels:
+  - name: Public Website
+    host: 10.10.1.10
+    value: 100000
+  - name: Application Server
+    host: 10.10.2.10
+    value: 250000
+  - name: Customer Database
+    host: 10.10.3.10
+    value: 500000

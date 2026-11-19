@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<NessusClientData_v2>
+  <Report name="RedForge X Test Scan">
+    <ReportHost name="192.0.2.10">
+      <HostProperties>
+        <tag name="host-ip">192.0.2.10</tag>
+      </HostProperties>
+      <ReportItem port="22" protocol="tcp" pluginID="10267" pluginName="SSH Weak Algorithms" severity="2">
+        <cvss3_base_score>5.3</cvss3_base_score>
+        <description>Weak SSH algorithms are enabled.</description>
+        <solution>Disable weak SSH algorithms.</solution>
+        <plugin_output>Weak algorithms detected.</plugin_output>
+      </ReportItem>
+      <ReportItem port="80" protocol="tcp" pluginID="99999" pluginName="Outdated Web Server" severity="3">
+        <cvss3_base_score>8.1</cvss3_base_score>
+        <cve>CVE-2024-0001</cve>
+        <description>Example vulnerable web server configuration.</description>
+        <solution>Update the web server.</solution>
+      </ReportItem>
+    </ReportHost>
+  </Report>
+</NessusClientData_v2>

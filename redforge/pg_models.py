@@ -1,4 +1,5 @@
-﻿from datetime import datetime
+import sqlalchemy as sa
+from datetime import datetime
 from sqlalchemy import (
     DateTime, ForeignKey, Integer, String, Text,
     UniqueConstraint, func
@@ -65,3 +66,19 @@ class EvidenceRecord(Base):
     source: Mapped[str] = mapped_column(String(50), nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     detail: Mapped[str] = mapped_column(Text, nullable=False)
+
+class VulnerabilityRecord(Base):
+    __tablename__ = "vulnerabilities"
+
+    finding_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    host_address: Mapped[str] = mapped_column(ForeignKey("hosts.address"), nullable=False)
+    port: Mapped[int] = mapped_column(Integer, nullable=False)
+    protocol: Mapped[str] = mapped_column(String(20), nullable=False)
+    plugin_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    severity: Mapped[str] = mapped_column(String(30), nullable=False)
+    cvss_score: Mapped[float | None] = mapped_column(sa.Float)
+    cves: Mapped[list[str]] = mapped_column(sa.JSON, default=list)
+    description: Mapped[str] = mapped_column(Text, default="")
+    solution: Mapped[str] = mapped_column(Text, default="")
+    evidence: Mapped[str] = mapped_column(Text, default="")

@@ -1,0 +1,47 @@
+﻿{
+  "scenario": "redforge-demo-attack-path",
+  "synthetic": true,
+  "hosts": [
+    {
+      "address": "10.10.1.10",
+      "hostname": "web01",
+      "zone": "dmz"
+    },
+    {
+      "address": "10.10.2.10",
+      "hostname": "app01",
+      "zone": "corp"
+    },
+    {
+      "address": "10.10.3.10",
+      "hostname": "db01",
+      "zone": "data"
+    }
+  ],
+  "findings": [
+    {
+      "host": "10.10.1.10",
+      "port": 80,
+      "title": "SQL Injection in Login Form",
+      "severity": "high"
+    },
+    {
+      "host": "10.10.1.10",
+      "port": 443,
+      "title": "Apache HTTP Server Remote Code Execution",
+      "severity": "critical"
+    },
+    {
+      "host": "10.10.2.10",
+      "port": 445,
+      "title": "MS17-010 SMB Remote Code Execution",
+      "severity": "critical"
+    },
+    {
+      "host": "10.10.3.10",
+      "port": 445,
+      "title": "Samba Username Map Script Command Execution",
+      "severity": "high"
+    }
+  ]
+}
