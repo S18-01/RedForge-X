@@ -1,0 +1,41 @@
+﻿{
+  "SchemaVersion": 2,
+  "ArtifactName": "redforge-demo:1.0",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "redforge-demo:1.0 (alpine 3.20)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-12345",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.1.0",
+          "FixedVersion": "3.1.1",
+          "Severity": "HIGH",
+          "Title": "Example OpenSSL vulnerability",
+          "Description": "Synthetic test vulnerability."
+        },
+        {
+          "VulnerabilityID": "CVE-2024-12345",
+          "PkgName": "libssl",
+          "InstalledVersion": "3.1.0",
+          "FixedVersion": "3.1.1",
+          "Severity": "HIGH",
+          "Title": "Example libssl vulnerability",
+          "Description": "Synthetic test vulnerability."
+        },
+        {
+          "VulnerabilityID": "CVE-2024-67890",
+          "PkgName": "curl",
+          "InstalledVersion": "8.0.0",
+          "FixedVersion": "8.1.0",
+          "Severity": "CRITICAL",
+          "Title": "Example curl vulnerability",
+          "Description": "Synthetic test vulnerability."
+        }
+      ]
+    }
+  ]
+}

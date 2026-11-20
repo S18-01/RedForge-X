@@ -1,0 +1,2 @@
+﻿{"template-id":"CVE-2021-41773","info":{"name":"Apache HTTP Server Path Traversal","severity":"high","classification":{"cve-id":["CVE-2021-41773"]}},"host":"https://192.0.2.10","matched-at":"https://192.0.2.10/cgi-bin/.%2e/","matcher-name":"path-traversal"}
+{"template-id":"exposed-admin-panel","info":{"name":"Exposed Admin Panel","severity":"medium"},"host":"http://192.0.2.20:8080","matched-at":"http://192.0.2.20:8080/admin","matcher-name":"admin-panel"}

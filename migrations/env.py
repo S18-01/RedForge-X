@@ -9,6 +9,7 @@ if config.config_file_name:
     fileConfig(config.config_file_name)
 
 from redforge.pg_models import Base
+import redforge.evidence_models  # Register unified evidence tables
 target_metadata = Base.metadata
 
 def database_url():

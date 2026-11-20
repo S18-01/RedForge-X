@@ -1,7 +1,8 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from redforge.evidence_service import record_nessus_evidence
 from redforge.nessus_parser import parse_nessus
 from redforge.normalizer import normalize_nessus, deduplicate_findings
 from redforge.pg_models import HostRecord, ScanImport, VulnerabilityRecord
@@ -43,6 +44,10 @@ def ingest_nessus(db: Session, path: str | Path) -> dict:
             source="nessus",
         )
     )
+    db.flush()
+
+    for finding in findings:
+        record_nessus_evidence(db, finding, digest)
 
     db.commit()
 
