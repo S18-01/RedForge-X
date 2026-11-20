@@ -427,3 +427,8 @@ def get_interactive_network_remediation(
         )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+
+from redforge.scan_api import router as scan_router
+
+app.include_router(scan_router)
