@@ -12,3 +12,6 @@ frontend/.next/
 frontend/.env*
 frontend/coverage/
 *.log
+
+# Local PostgreSQL backups
+*.dump
