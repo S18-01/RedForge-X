@@ -1,5 +1,7 @@
-﻿import ScannerUpload from "./ScannerUpload";
+import { connection } from "next/server";
+import ScannerUpload from "./ScannerUpload";
 import CorrelatedFindingsTable from "./CorrelatedFindingsTable";
+import AttackSurfaceTriage from "./AttackSurfaceTriage";
 import NetworkRemediationImpact from "./NetworkRemediationImpact";
 import InteractiveFirewallRemediation from "./InteractiveFirewallRemediation";
 import { Suspense } from "react";
@@ -167,6 +169,7 @@ async function getVulnerabilities(): Promise<VulnerabilityResponse> {
 }
 
 async function DashboardContent() {
+  await connection();
   let data: VulnerabilityResponse = {
     count: 0,
     vulnerabilities: [],
@@ -411,6 +414,9 @@ async function DashboardContent() {
 
         <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6"><h2 className="mb-4 text-xl font-semibold">Real Vulnerability Findings</h2><div className="mb-6"><ScannerUpload /></div>
             <CorrelatedFindingsTable /></section>
+        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <AttackSurfaceTriage />
+        </section>
         <footer className="mt-8 text-center text-xs text-slate-500">
           RedForge X | Enterprise Security Intelligence Platform
         </footer>
@@ -465,6 +471,7 @@ export default function Home() {
     </Suspense>
   );
 }
+
 
 
 

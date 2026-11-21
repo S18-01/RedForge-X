@@ -435,3 +435,8 @@ app.include_router(scan_router)
 
 from redforge.correlated_api import router as correlated_router
 app.include_router(correlated_router)
+
+
+# Day 8: evidence-linked attack surface triage
+from redforge.path_intelligence_api import router as path_intelligence_router
+app.include_router(path_intelligence_router)
