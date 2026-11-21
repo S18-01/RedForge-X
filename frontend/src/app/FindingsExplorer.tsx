@@ -22,16 +22,35 @@ type Finding = {
 export default function FindingsExplorer({ findings }: { findings: Finding[] }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [severityFilter, setSeverityFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("risk");
   const pageSize = 3;
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return findings;
-    return findings.filter((f) =>
-      [f.vulnerability_key, f.host_address, f.component, f.title, ...f.sources]
-        .some((value) => value.toLowerCase().includes(query))
-    );
-  }, [findings, search]);
+    return findings.filter((f) => {
+      const matchesText = !query ||
+        [f.vulnerability_key, f.host_address, f.component, f.title, ...f.sources]
+          .some((value) => value.toLowerCase().includes(query));
+      return matchesText && (severityFilter === "all" || f.severity === severityFilter);
+    }).sort((a, b) => {
+      if (sortBy === "risk") return (b.risk_score ?? -1) - (a.risk_score ?? -1) || a.id - b.id;
+      if (sortBy === "confidence") return b.confidence_score - a.confidence_score || a.id - b.id;
+      return a.id - b.id;
+    });
+  }, [findings, search, severityFilter, sortBy]);
+
+  function exportCsv() {
+    const columns = ["vulnerability_key", "host_address", "component", "title", "severity", "risk_score", "scoring_method", "cvss_score", "confidence_score", "confidence_level", "evidence_count", "sources"] as const;
+    const escapeCsv = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const rows = [columns.join(","), ...filtered.map((f) => columns.map((key) => escapeCsv(key === "sources" ? f.sources.join(";") : f[key])).join(","))];
+    const url = URL.createObjectURL(new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "redforge-prioritized-findings.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pages);
@@ -46,7 +65,28 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
         placeholder="Search CVE, asset, package, or scanner..."
         className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-500"
       />
-      <p className="text-sm text-slate-400">{filtered.length} matching findings</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-sm text-slate-300">Severity
+          <select aria-label="Filter by severity" value={severityFilter} onChange={(e) => { setSeverityFilter(e.target.value); setPage(1); }} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 p-2 text-white">
+            <option value="all">All</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+            <option value="informational">Informational</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+        <label className="text-sm text-slate-300">Sort
+          <select aria-label="Sort findings" value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 p-2 text-white">
+            <option value="risk">Highest risk first</option>
+            <option value="confidence">Highest confidence first</option>
+            <option value="id">Original order</option>
+          </select>
+        </label>
+        <button type="button" onClick={exportCsv} className="rounded-lg border border-cyan-700 px-4 py-2 text-sm text-cyan-300">Export filtered CSV</button>
+      </div>
+      <p className="text-sm text-slate-400">{filtered.length} matching findings. Scores based on severity are estimates, not measured exploit likelihood.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-700 text-slate-400">
