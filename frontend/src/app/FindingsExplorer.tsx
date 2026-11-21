@@ -10,6 +10,9 @@ type Finding = {
   title: string;
   sources: string[];
   evidence_count: number;
+  confidence_score: number;
+  confidence_level: string;
+  independent_sources: number;
 };
 
 export default function FindingsExplorer({ findings }: { findings: Finding[] }) {
@@ -49,6 +52,7 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
               <th className="p-3">Component</th>
               <th className="p-3">Scanner</th>
               <th className="p-3">Evidence</th>
+              <th className="p-3">Confidence</th>
             </tr>
           </thead>
           <tbody>
@@ -62,6 +66,7 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
                 <td className="p-3">{f.component}</td>
                 <td className="p-3">{f.sources.join(", ")}</td>
                 <td className="p-3">{f.evidence_count}</td>
+                <td className="p-3"><span className="rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-emerald-300">{Math.round(f.confidence_score * 100)}% {f.confidence_level.replaceAll("_", " ")}</span></td>
               </tr>
             ))}
           </tbody>
@@ -81,4 +86,6 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
     </div>
   );
 }
+
+
 

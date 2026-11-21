@@ -8,6 +8,9 @@ type Finding = {
   title: string;
   sources: string[];
   evidence_count: number;
+  confidence_score: number;
+  confidence_level: string;
+  independent_sources: number;
 };
 
 type FindingsResponse = {
@@ -58,4 +61,5 @@ export default async function CorrelatedFindingsTable() {
     );
   }
 }
+
 

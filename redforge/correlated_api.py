@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, Query
+﻿from redforge.confidence import calculate_evidence_confidence
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -51,7 +52,12 @@ def list_correlated_findings(
                     for observation in grouped.get(finding.id, [])
                 }),
                 "evidence_count": len(grouped.get(finding.id, [])),
+                **calculate_evidence_confidence(
+                    observation.source
+                    for observation in grouped.get(finding.id, [])
+                ),
             }
             for finding in findings
         ],
     }
+
