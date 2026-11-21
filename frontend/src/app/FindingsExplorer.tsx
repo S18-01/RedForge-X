@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 
@@ -13,6 +13,10 @@ type Finding = {
   confidence_score: number;
   confidence_level: string;
   independent_sources: number;
+  risk_score: number | null;
+  severity: string;
+  cvss_score: number | null;
+  scoring_method: string;
 };
 
 export default function FindingsExplorer({ findings }: { findings: Finding[] }) {
@@ -53,6 +57,7 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
               <th className="p-3">Scanner</th>
               <th className="p-3">Evidence</th>
               <th className="p-3">Confidence</th>
+              <th className="p-3">Risk priority</th>
             </tr>
           </thead>
           <tbody>
@@ -67,6 +72,14 @@ export default function FindingsExplorer({ findings }: { findings: Finding[] }) 
                 <td className="p-3">{f.sources.join(", ")}</td>
                 <td className="p-3">{f.evidence_count}</td>
                 <td className="p-3"><span className="rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-emerald-300">{Math.round(f.confidence_score * 100)}% {f.confidence_level.replaceAll("_", " ")}</span></td>
+                <td className="p-3">
+                  <span className="rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-amber-300">
+                    {f.risk_score === null ? "Unscored" : `${f.risk_score}/100`}
+                  </span>
+                  <div className="mt-1 text-xs text-slate-400" title={f.scoring_method === "severity_fallback" ? "Estimated from severity, not an official CVSS score" : f.scoring_method}>
+                    {f.severity} · {f.scoring_method === "cvss" ? "CVSS" : f.scoring_method === "severity_fallback" ? "Estimate" : "No scanner score"}
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

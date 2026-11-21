@@ -1,4 +1,4 @@
-﻿import FindingsExplorer from "./FindingsExplorer";
+import FindingsExplorer from "./FindingsExplorer";
 
 type Finding = {
   id: number;
@@ -11,6 +11,10 @@ type Finding = {
   confidence_score: number;
   confidence_level: string;
   independent_sources: number;
+  risk_score: number | null;
+  severity: string;
+  cvss_score: number | null;
+  scoring_method: string;
 };
 
 type FindingsResponse = {
