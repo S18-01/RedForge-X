@@ -432,3 +432,6 @@ def get_interactive_network_remediation(
 from redforge.scan_api import router as scan_router
 
 app.include_router(scan_router)
+
+from redforge.correlated_api import router as correlated_router
+app.include_router(correlated_router)

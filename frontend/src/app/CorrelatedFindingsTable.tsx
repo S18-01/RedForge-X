@@ -1,0 +1,61 @@
+﻿import FindingsExplorer from "./FindingsExplorer";
+
+type Finding = {
+  id: number;
+  host_address: string;
+  component: string;
+  vulnerability_key: string;
+  title: string;
+  sources: string[];
+  evidence_count: number;
+};
+
+type FindingsResponse = {
+  count: number;
+  findings: Finding[];
+};
+
+export default async function CorrelatedFindingsTable() {
+  try {
+    const findings: Finding[] = [];
+    let total = 0;
+
+    do {
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/correlated-findings?limit=200&offset=${findings.length}`,
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error(`API returned ${response.status}`);
+      }
+
+      const batch = (await response.json()) as FindingsResponse;
+      total = batch.count;
+
+      if (batch.findings.length === 0 && findings.length < total) {
+        throw new Error("Incomplete findings response");
+      }
+
+      findings.push(...batch.findings);
+    } while (findings.length < total);
+
+    const data: FindingsResponse = { count: total, findings };
+
+    return (
+      <div>
+        <p className="mb-4 text-sm text-slate-400">
+          {data.count} correlated findings available.
+        </p>
+        <FindingsExplorer findings={data.findings} />
+      </div>
+    );
+  } catch {
+    return (
+      <p className="text-sm text-amber-400">
+        Findings unavailable. Check that FastAPI is running.
+      </p>
+    );
+  }
+}
+

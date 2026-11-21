@@ -1,3 +1,5 @@
+﻿import ScannerUpload from "./ScannerUpload";
+import CorrelatedFindingsTable from "./CorrelatedFindingsTable";
 import NetworkRemediationImpact from "./NetworkRemediationImpact";
 import InteractiveFirewallRemediation from "./InteractiveFirewallRemediation";
 import { Suspense } from "react";
@@ -275,65 +277,6 @@ async function DashboardContent() {
           ))}
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-          <div className="border-b border-slate-800 p-6">
-            <h2 className="text-xl font-semibold">Vulnerability Findings</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Findings imported from security scan reports
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-800 text-slate-300">
-                <tr>
-                  {["Severity", "Finding", "Host", "Port", "CVSS", "CVEs"].map(
-                    (heading) => (
-                      <th key={heading} className="px-5 py-4 font-medium">
-                        {heading}
-                      </th>
-                    )
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {data.vulnerabilities.map((v) => (
-                  <tr key={v.finding_id} className="border-t border-slate-800">
-                    <td className="px-5 py-4">
-                      <span className={`rounded-md px-3 py-1 font-semibold uppercase ${
-                        v.severity === "critical"
-                          ? "bg-red-500/20 text-red-400"
-                          : v.severity === "high"
-                          ? "bg-orange-500/20 text-orange-400"
-                          : v.severity === "medium"
-                          ? "bg-amber-500/20 text-amber-400"
-                          : v.severity === "low"
-                          ? "bg-green-500/20 text-green-400"
-                          : "bg-blue-500/20 text-blue-400"
-                      }`}>
-                        {v.severity}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 font-medium">{v.title}</td>
-                    <td className="px-5 py-4 text-slate-300">{v.host_address}</td>
-                    <td className="px-5 py-4">{v.port}</td>
-                    <td className="px-5 py-4">{v.cvss_score ?? "N/A"}</td>
-                    <td className="px-5 py-4">
-                      {v.cves.length ? v.cves.join(", ") : "None"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {!apiError && data.count === 0 && (
-            <p className="p-6 text-center text-slate-400">
-              No vulnerabilities found.
-            </p>
-          )}
-        </section>
-
         <section className="mb-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
           <h2 className="text-xl font-semibold">Severity Distribution</h2>
           <p className="mt-1 text-sm text-slate-400">
@@ -466,6 +409,8 @@ async function DashboardContent() {
 
 
 
+        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6"><h2 className="mb-4 text-xl font-semibold">Real Vulnerability Findings</h2><div className="mb-6"><ScannerUpload /></div>
+            <CorrelatedFindingsTable /></section>
         <footer className="mt-8 text-center text-xs text-slate-500">
           RedForge X | Enterprise Security Intelligence Platform
         </footer>
@@ -520,3 +465,6 @@ export default function Home() {
     </Suspense>
   );
 }
+
+
+

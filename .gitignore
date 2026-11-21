@@ -15,3 +15,9 @@ frontend/coverage/
 
 # Local PostgreSQL backups
 *.dump
+
+# Local development backups
+*.bak
+
+# Local scanner test report
+data/kubeshield-v1-trivy.json
