@@ -452,3 +452,7 @@ app.include_router(enterprise_intelligence_router)
 # Phase 2: offline cloud configuration intelligence
 from redforge.cloud_intelligence_api import router as cloud_intelligence_router
 app.include_router(cloud_intelligence_router)
+
+# Phase 3: hypothetical simulation, calibration and exact remediation optimization
+from redforge.advanced_simulation_api import router as advanced_simulation_router
+app.include_router(advanced_simulation_router)
