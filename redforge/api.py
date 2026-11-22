@@ -461,23 +461,24 @@ app.include_router(advanced_simulation_router)
 from redforge.enterprise_security_api import router as enterprise_security_router
 app.include_router(enterprise_security_router)
 
-from redforge.enterprise_security import authenticate as enterprise_authenticate, record as record_enterprise_event
+from redforge.enterprise_security import record as record_enterprise_event
+from redforge.application_access import authorize_api_request
 from fastapi.responses import JSONResponse
 
 @app.middleware('http')
-async def enterprise_access_middleware(request, call_next):
+async def application_access_middleware(request, call_next):
     path = request.url.path
-    if not path.startswith('/api/enterprise/'):
+    if not (path == '/api' or path.startswith('/api/')):
         return await call_next(request)
-    # POST analysis requires analyst; audit read requires admin; status is viewer.
-    required = 'admin' if path == '/api/enterprise/security/audit' else ('analyst' if request.method != 'GET' else 'viewer')
     try:
-        principal = enterprise_authenticate(request, required)
+        principal = authorize_api_request(request)
     except HTTPException as exc:
+        # Keep audit failures visible rather than silently losing events.
         record_enterprise_event('unauthenticated', path, exc.status_code)
         return JSONResponse({'detail': exc.detail}, status_code=exc.status_code)
     response = await call_next(request)
-    record_enterprise_event(principal['identity'], path, response.status_code)
+    if principal is not None:
+        record_enterprise_event(principal['identity'], path, response.status_code)
     return response
 
 # Phase 5: bounded forecasting and export endpoints
