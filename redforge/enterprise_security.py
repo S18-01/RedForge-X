@@ -9,6 +9,8 @@ import hashlib
 import hmac
 import json
 import os
+import sqlite3
+from pathlib import Path
 from collections import deque
 from datetime import datetime, timezone
 from threading import Lock
@@ -60,8 +62,19 @@ def record(identity: str, path: str, status: int):
              'path': path, 'status': status}
     with _LOCK:
         _EVENTS.append(event)
+        database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
+        if database:
+            with sqlite3.connect(database, timeout=5) as connection:
+                connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
+                connection.execute('INSERT INTO enterprise_audit(timestamp, identity, path, status) VALUES (?, ?, ?, ?)', (event['timestamp'], identity, path, status))
 
 
 def events():
     with _LOCK:
+        database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
+        if database:
+            with sqlite3.connect(database, timeout=5) as connection:
+                connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
+                rows = connection.execute('SELECT timestamp, identity, path, status FROM enterprise_audit ORDER BY id DESC LIMIT 500').fetchall()
+                return [dict(zip(('timestamp', 'identity', 'path', 'status'), row)) for row in rows]
         return list(reversed(_EVENTS))

@@ -479,3 +479,7 @@ async def enterprise_access_middleware(request, call_next):
     response = await call_next(request)
     record_enterprise_event(principal['identity'], path, response.status_code)
     return response
+
+# Phase 5: bounded forecasting and export endpoints
+from redforge.enterprise_reporting_api import router as enterprise_reporting_router
+app.include_router(enterprise_reporting_router)
