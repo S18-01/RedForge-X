@@ -444,3 +444,7 @@ app.include_router(path_intelligence_router)
 # Day 9: read-only remediation intelligence
 from redforge.remediation_intelligence_api import router as remediation_intelligence_router
 app.include_router(remediation_intelligence_router)
+
+# Enterprise evidence paths and dependency-aware remediation planning
+from redforge.enterprise_intelligence_api import router as enterprise_intelligence_router
+app.include_router(enterprise_intelligence_router)
