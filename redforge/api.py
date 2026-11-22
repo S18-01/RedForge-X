@@ -448,3 +448,7 @@ app.include_router(remediation_intelligence_router)
 # Enterprise evidence paths and dependency-aware remediation planning
 from redforge.enterprise_intelligence_api import router as enterprise_intelligence_router
 app.include_router(enterprise_intelligence_router)
+
+# Phase 2: offline cloud configuration intelligence
+from redforge.cloud_intelligence_api import router as cloud_intelligence_router
+app.include_router(cloud_intelligence_router)
