@@ -10,7 +10,6 @@ import hmac
 import json
 import os
 import sqlite3
-from pathlib import Path
 from collections import deque
 from datetime import datetime, timezone
 from threading import Lock
@@ -44,6 +43,8 @@ def _config():
 def authenticate(request: Request, required_role: str = 'viewer'):
     keys = _config()
     if keys is None:
+        if os.getenv('REDFORGE_ENV', 'development').lower() != 'development':
+            raise HTTPException(503, 'Enterprise authentication must be configured outside development')
         return {'identity': 'local-development', 'role': 'admin', 'auth_mode': 'disabled'}
     supplied = request.headers.get('x-redforge-api-key', '')
     if not supplied:
@@ -62,8 +63,12 @@ def record(identity: str, path: str, status: int):
              'path': path, 'status': status}
     with _LOCK:
         _EVENTS.append(event)
+        pg_url = os.getenv('REDFORGE_AUDIT_POSTGRES_URL', '').strip()
         database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
-        if database:
+        if pg_url:
+            from redforge.enterprise_audit_pg import append
+            append(pg_url, event)
+        elif database:
             with sqlite3.connect(database, timeout=5) as connection:
                 connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
                 connection.execute('INSERT INTO enterprise_audit(timestamp, identity, path, status) VALUES (?, ?, ?, ?)', (event['timestamp'], identity, path, status))
@@ -71,7 +76,11 @@ def record(identity: str, path: str, status: int):
 
 def events():
     with _LOCK:
+        pg_url = os.getenv('REDFORGE_AUDIT_POSTGRES_URL', '').strip()
         database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
+        if pg_url:
+            from redforge.enterprise_audit_pg import recent
+            return recent(pg_url)
         if database:
             with sqlite3.connect(database, timeout=5) as connection:
                 connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
