@@ -1,3 +1,4 @@
+import EnterpriseWorkbench from "./EnterpriseWorkbench";
 import { connection } from "next/server";
 import ScannerUpload from "./ScannerUpload";
 import CorrelatedFindingsTable from "./CorrelatedFindingsTable";
@@ -421,6 +422,7 @@ async function DashboardContent() {
         <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
           <RemediationIntelligence />
         </section>
+        <EnterpriseWorkbench />
         <footer className="mt-8 text-center text-xs text-slate-500">
           RedForge X | Enterprise Security Intelligence Platform
         </footer>

@@ -1,5 +1,5 @@
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -456,3 +456,26 @@ app.include_router(cloud_intelligence_router)
 # Phase 3: hypothetical simulation, calibration and exact remediation optimization
 from redforge.advanced_simulation_api import router as advanced_simulation_router
 app.include_router(advanced_simulation_router)
+
+# Phase 4: local-only optional enterprise API key roles and audit trail
+from redforge.enterprise_security_api import router as enterprise_security_router
+app.include_router(enterprise_security_router)
+
+from redforge.enterprise_security import authenticate as enterprise_authenticate, record as record_enterprise_event
+from fastapi.responses import JSONResponse
+
+@app.middleware('http')
+async def enterprise_access_middleware(request, call_next):
+    path = request.url.path
+    if not path.startswith('/api/enterprise/'):
+        return await call_next(request)
+    # POST analysis requires analyst; audit read requires admin; status is viewer.
+    required = 'admin' if path == '/api/enterprise/security/audit' else ('analyst' if request.method != 'GET' else 'viewer')
+    try:
+        principal = enterprise_authenticate(request, required)
+    except HTTPException as exc:
+        record_enterprise_event('unauthenticated', path, exc.status_code)
+        return JSONResponse({'detail': exc.detail}, status_code=exc.status_code)
+    response = await call_next(request)
+    record_enterprise_event(principal['identity'], path, response.status_code)
+    return response
