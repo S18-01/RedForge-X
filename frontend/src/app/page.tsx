@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import ScannerUpload from "./ScannerUpload";
 import CorrelatedFindingsTable from "./CorrelatedFindingsTable";
 import AttackSurfaceTriage from "./AttackSurfaceTriage";
+import RemediationIntelligence from "./RemediationIntelligence";
 import NetworkRemediationImpact from "./NetworkRemediationImpact";
 import InteractiveFirewallRemediation from "./InteractiveFirewallRemediation";
 import { Suspense } from "react";
@@ -416,6 +417,9 @@ async function DashboardContent() {
             <CorrelatedFindingsTable /></section>
         <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
           <AttackSurfaceTriage />
+        </section>
+        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <RemediationIntelligence />
         </section>
         <footer className="mt-8 text-center text-xs text-slate-500">
           RedForge X | Enterprise Security Intelligence Platform
