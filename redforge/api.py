@@ -440,3 +440,7 @@ app.include_router(correlated_router)
 # Day 8: evidence-linked attack surface triage
 from redforge.path_intelligence_api import router as path_intelligence_router
 app.include_router(path_intelligence_router)
+
+# Day 9: read-only remediation intelligence
+from redforge.remediation_intelligence_api import router as remediation_intelligence_router
+app.include_router(remediation_intelligence_router)
