@@ -6,10 +6,11 @@ const allowed = new Set(["simulation", "sensitivity", "calibration", "optimize",
 export async function POST(request: NextRequest, context: { params: Promise<{ operation: string }> }) {
   const { operation } = await context.params;
   // This proxy has no browser-user identity. Disable it outside local development.
-  if (process.env.REDFORGE_ENV !== "development" && process.env.NODE_ENV === "production" && process.env.REDFORGE_ALLOW_UNAUTHENTICATED_PROXY !== "local-only") {
+  if (process.env.NODE_ENV === "production" || process.env.REDFORGE_ENV !== "development") {
     return NextResponse.json({ detail: "Enterprise proxy requires an authenticated gateway" }, { status: 503 });
   }
   if (!allowed.has(operation)) return NextResponse.json({ detail: "Unknown operation" }, { status: 404 });
+  // This local-only proxy must not be used as a public authentication boundary.
   const raw = await request.text();
   if (raw.length > 200_000) return NextResponse.json({ detail: "Payload too large" }, { status: 413 });
   let body: unknown;

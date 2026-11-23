@@ -1,0 +1,1 @@
+Corrects the duplicated try blocks introduced in the previous lint patch. Replaces only the three frontend TSX files. Run npm.cmd --prefix .\frontend run lint and npm.cmd --prefix .\frontend run build before full enterprise validation.

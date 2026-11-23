@@ -21,3 +21,11 @@ frontend/coverage/
 
 # Local scanner test report
 data/kubeshield-v1-trivy.json
+
+# Browser test outputs and temporary backups
+frontend/test-results/
+frontend/playwright-report/
+*.backup
+*.backup.*
+.env.*
+!.env.example
