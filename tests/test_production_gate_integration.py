@@ -32,6 +32,9 @@ def test_real_app_fails_closed_when_keys_missing(monkeypatch):
 def test_real_app_authorization_and_audit(monkeypatch):
     monkeypatch.setenv('REDFORGE_ENV', 'production')
     monkeypatch.setenv('REDFORGE_ENTERPRISE_KEYS', _keys())
+    # Isolate audit storage while testing real API authentication and RBAC.
+    monkeypatch.setattr('redforge.enterprise_security_api.audit_backend', lambda: ('postgresql', 'test-only'))
+    monkeypatch.setattr('redforge.enterprise_security_api.events', lambda: [])
     with patch('redforge.api.record_enterprise_event') as audit:
         with TestClient(app) as client:
             assert client.get('/api/demo-attack-graph').status_code == 401

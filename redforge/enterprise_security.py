@@ -58,31 +58,47 @@ def authenticate(request: Request, required_role: str = 'viewer'):
     raise HTTPException(401, 'Invalid enterprise API key')
 
 
+def audit_backend():
+    """Return configured audit backend; production must use durable storage."""
+    pg_url = os.getenv('REDFORGE_AUDIT_POSTGRES_URL', '').strip()
+    sqlite_path = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
+    if pg_url and sqlite_path:
+        raise RuntimeError('Configure only one audit backend')
+    if pg_url:
+        return 'postgresql', pg_url
+    if sqlite_path:
+        if os.getenv('REDFORGE_ENV', 'development').lower() != 'development':
+            raise RuntimeError('Production audit storage must use PostgreSQL')
+        return 'sqlite', sqlite_path
+    if os.getenv('REDFORGE_ENV', 'development').lower() != 'development':
+        raise RuntimeError('Durable PostgreSQL audit storage required outside development')
+    return 'memory', None
+
+
 def record(identity: str, path: str, status: int):
     event = {'timestamp': datetime.now(timezone.utc).isoformat(), 'identity': identity,
              'path': path, 'status': status}
+    backend, location = audit_backend()
     with _LOCK:
-        _EVENTS.append(event)
-        pg_url = os.getenv('REDFORGE_AUDIT_POSTGRES_URL', '').strip()
-        database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
-        if pg_url:
+        if backend == 'postgresql':
+            pg_url = location
             from redforge.enterprise_audit_pg import append
             append(pg_url, event)
-        elif database:
-            with sqlite3.connect(database, timeout=5) as connection:
+        elif backend == 'sqlite':
+            with sqlite3.connect(location, timeout=5) as connection:
                 connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
                 connection.execute('INSERT INTO enterprise_audit(timestamp, identity, path, status) VALUES (?, ?, ?, ?)', (event['timestamp'], identity, path, status))
+        _EVENTS.append(event)
 
 
 def events():
+    backend, location = audit_backend()
     with _LOCK:
-        pg_url = os.getenv('REDFORGE_AUDIT_POSTGRES_URL', '').strip()
-        database = os.getenv('REDFORGE_AUDIT_SQLITE', '').strip()
-        if pg_url:
+        if backend == 'postgresql':
             from redforge.enterprise_audit_pg import recent
-            return recent(pg_url)
-        if database:
-            with sqlite3.connect(database, timeout=5) as connection:
+            return recent(location)
+        if backend == 'sqlite':
+            with sqlite3.connect(location, timeout=5) as connection:
                 connection.execute('CREATE TABLE IF NOT EXISTS enterprise_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, identity TEXT NOT NULL, path TEXT NOT NULL, status INTEGER NOT NULL)')
                 rows = connection.execute('SELECT timestamp, identity, path, status FROM enterprise_audit ORDER BY id DESC LIMIT 500').fetchall()
                 return [dict(zip(('timestamp', 'identity', 'path', 'status'), row)) for row in rows]
