@@ -22,7 +22,7 @@ type FindingsResponse = {
   findings: Finding[];
 };
 
-export default async function CorrelatedFindingsTable() {
+async function loadFindings(): Promise<FindingsResponse | null> {
   try {
     const findings: Finding[] = [];
     let total = 0;
@@ -49,21 +49,20 @@ export default async function CorrelatedFindingsTable() {
 
     const data: FindingsResponse = { count: total, findings };
 
-    return (
-      <div>
-        <p className="mb-4 text-sm text-slate-400">
-          {data.count} correlated findings available.
-        </p>
-        <FindingsExplorer findings={data.findings} />
-      </div>
-    );
+    return data;
   } catch {
+    return null;
+  }
+}
+
+export default async function CorrelatedFindingsTable() {
+  const data = await loadFindings();
+  if (data === null) {
     return (
       <p className="text-sm text-amber-400">
         Findings unavailable. Check that FastAPI is running.
       </p>
     );
   }
+  return (<div><p className="mb-4 text-sm text-slate-400">{data.count} correlated findings available.</p><FindingsExplorer findings={data.findings} /></div>);
 }
-
-

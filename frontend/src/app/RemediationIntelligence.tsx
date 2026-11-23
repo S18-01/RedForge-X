@@ -10,7 +10,7 @@ type PlanResponse = {
   actions: RemediationAction[];
 };
 
-export default async function RemediationIntelligence() {
+async function loadRemediation(): Promise<{ actions: RemediationAction[]; plan: PlanResponse } | null> {
   try {
     const actions: RemediationAction[] = [];
     let plan: PlanResponse | null = null;
@@ -29,15 +29,15 @@ export default async function RemediationIntelligence() {
     } while (plan !== null && actions.length < plan.action_count);
 
     if (!plan) throw new Error("Missing remediation plan");
-    return (
-      <RemediationIntelligenceTable
-        actions={actions}
-        findingCount={plan.finding_count}
-        baselinePoints={plan.baseline_risk_score_points}
-        disclaimer={plan.risk_reduction_disclaimer}
-      />
-    );
+    return { actions, plan };
   } catch {
+    return null;
+  }
+}
+
+export default async function RemediationIntelligence() {
+  const data = await loadRemediation();
+  if (data === null) {
     return (
       <div>
         <h2 className="text-xl font-semibold">Remediation Intelligence</h2>
@@ -47,4 +47,5 @@ export default async function RemediationIntelligence() {
       </div>
     );
   }
+  return (<RemediationIntelligenceTable actions={data.actions} findingCount={data.plan.finding_count} baselinePoints={data.plan.baseline_risk_score_points} disclaimer={data.plan.risk_reduction_disclaimer} />);
 }

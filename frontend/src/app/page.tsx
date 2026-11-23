@@ -446,7 +446,7 @@ async function getHostIntelligence(): Promise<HostIntelligenceResponse> {
 }
 
 
-async function NetworkRemediationSection() {
+async function getNetworkRemediationData() {
   try {
     const response = await fetch(
       "http://127.0.0.1:8000/api/remediation/network",
@@ -457,13 +457,16 @@ async function NetworkRemediationSection() {
       throw new Error(`Network remediation API returned ${response.status}`);
     }
 
-    const data = await response.json();
-
-    return <NetworkRemediationImpact data={data} />;
+    return await response.json();
   } catch (error) {
     console.error("Network remediation unavailable:", error);
     return null;
   }
+}
+
+async function NetworkRemediationSection() {
+  const data = await getNetworkRemediationData();
+  return data === null ? null : <NetworkRemediationImpact data={data} />;
 }
 
 export default function Home() {

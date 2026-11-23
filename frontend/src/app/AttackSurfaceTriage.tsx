@@ -22,7 +22,7 @@ type TriageResponse = {
   assessments: Assessment[];
 };
 
-export default async function AttackSurfaceTriage() {
+async function loadAssessments(): Promise<Assessment[] | null> {
   try {
     const assessments: Assessment[] = [];
     let count = 0;
@@ -40,8 +40,15 @@ export default async function AttackSurfaceTriage() {
       assessments.push(...batch.assessments);
     } while (assessments.length < count);
 
-    return <AttackSurfaceTriageTable assessments={assessments} />;
+    return assessments;
   } catch {
+    return null;
+  }
+}
+
+export default async function AttackSurfaceTriage() {
+  const data = await loadAssessments();
+  if (data === null) {
     return (
       <div>
         <h2 className="text-xl font-semibold">Attack-Surface Triage</h2>
@@ -51,4 +58,5 @@ export default async function AttackSurfaceTriage() {
       </div>
     );
   }
+  return (<AttackSurfaceTriageTable assessments={data} />);
 }
