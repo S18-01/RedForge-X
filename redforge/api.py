@@ -1,5 +1,5 @@
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -31,7 +31,11 @@ def health():
 
 
 @app.get("/health/database")
-def database_health(db: Session = Depends(get_db)):
+def database_health(request: Request, db: Session = Depends(get_db)):
+    # The public health endpoint remains minimal; database metadata requires
+    # administrator credentials outside local development.
+    from redforge.enterprise_security import authenticate
+    authenticate(request, 'admin')
     database = db.execute(text("SELECT current_database()")).scalar_one()
     return {"status": "ok", "database": database}
 
