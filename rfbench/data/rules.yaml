@@ -1,0 +1,21 @@
+# Attack-path rules. Each rule turns a finding tag (or a trust relationship) into an edge.
+#   type: exploit    remote attack from anywhere that can reach one of the ports
+#         credential remote login with guessable/blank/default credentials
+#         local      needs an existing foothold (>= requires_level) on the same host
+#         sniff      needs a foothold in the same zone as the target (cleartext protocol)
+#         reuse      needs root on another host in the same credential domain
+rules:
+  - {id: R01, name: "MS17-010 SMB remote code execution", type: exploit, tag: smbv1_rce, ports: [445], grants: root, min_skill: 0.3, base_p: 0.75, uses_maturity: true, attack: {id: T1210, name: "Exploitation of Remote Services"}}
+  - {id: R02, name: "Apache 2.4.49 path traversal to RCE", type: exploit, tag: web_rce_apache, ports: [80, 443, 8080, 8443], grants: user, min_skill: 0.3, base_p: 0.70, uses_maturity: true, attack: {id: T1190, name: "Exploit Public-Facing Application"}}
+  - {id: R03, name: "vsftpd 2.3.4 backdoor", type: exploit, tag: ftp_backdoor, ports: [21], grants: root, min_skill: 0.2, base_p: 0.90, uses_maturity: true, attack: {id: T1190, name: "Exploit Public-Facing Application"}}
+  - {id: R04, name: "Samba usermap script command execution", type: exploit, tag: samba_usermap, ports: [139, 445], grants: root, min_skill: 0.3, base_p: 0.80, uses_maturity: true, attack: {id: T1210, name: "Exploitation of Remote Services"}}
+  - {id: R05, name: "BlueKeep RDP remote code execution", type: exploit, tag: rdp_rce, ports: [3389], grants: root, min_skill: 0.6, base_p: 0.45, uses_maturity: true, attack: {id: T1210, name: "Exploitation of Remote Services"}}
+  - {id: R06, name: "Default credentials", type: credential, tag: default_creds, ports: [80, 443, 8080], grants: user, min_skill: 0.1, base_p: 0.80, uses_maturity: false, attack: {id: T1078.001, name: "Valid Accounts: Default Accounts"}}
+  - {id: R07, name: "Database with blank password", type: credential, tag: db_blank_password, ports: [3306, 5432, 1433, 27017], grants: user, min_skill: 0.1, base_p: 0.85, uses_maturity: false, attack: {id: T1078, name: "Valid Accounts"}}
+  - {id: R08, name: "SSH weak or default password", type: credential, tag: ssh_weak_password, ports: [22], grants: user, min_skill: 0.3, base_p: 0.55, uses_maturity: false, attack: {id: T1110.001, name: "Brute Force: Password Guessing"}}
+  - {id: R09, name: "Local privilege escalation", type: local, tag: local_privesc, requires_level: user, grants: root, min_skill: 0.5, base_p: 0.60, uses_maturity: true, attack: {id: T1068, name: "Exploitation for Privilege Escalation"}}
+  - {id: R10, name: "Cleartext credential capture (Telnet)", type: sniff, tag: cleartext_service, grants: user, min_skill: 0.5, base_p: 0.35, uses_maturity: false, attack: {id: T1040, name: "Network Sniffing"}}
+  - {id: R11, name: "Credential reuse across hosts", type: reuse, services: [22, 445, 3389, 5985], grants: user, min_skill: 0.5, base_p: 0.50, uses_maturity: false, attack: {id: T1078, name: "Valid Accounts"}}
+  - {id: R12, name: "Cleartext credentials observed on the wire", type: sniff, tag: cleartext_creds_observed, grants: user, min_skill: 0.5, base_p: 0.60, uses_maturity: false, attack: {id: T1040, name: "Network Sniffing"}}
+  - {id: R13, name: "SQL injection in web application", type: exploit, tag: web_sqli, ports: [80, 443, 8080, 8443], grants: user, min_skill: 0.3, base_p: 0.60, uses_maturity: false, attack: {id: T1190, name: "Exploit Public-Facing Application"}}
+  - {id: R14, name: "OS command injection in web application", type: exploit, tag: web_cmd_injection, ports: [80, 443, 8080, 8443], grants: user, min_skill: 0.4, base_p: 0.75, uses_maturity: false, attack: {id: T1190, name: "Exploit Public-Facing Application"}}

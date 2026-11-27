@@ -47,4 +47,9 @@ def ingest_nuclei(db: Session, path: str | Path) -> dict:
         "status": "imported",
         "imported": imported,
         "sha256": digest,
+        "message": (
+            f"{imported} new findings added"
+            if imported
+            else "File processed; every finding was already in the database"
+        ),
     }

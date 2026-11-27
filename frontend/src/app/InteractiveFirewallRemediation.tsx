@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { API_BASE } from "../lib/api";
 
 type Result = {
   before: {
@@ -36,7 +37,7 @@ export default function InteractiveFirewallRemediation() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/remediation/network/interactive?flow_index=${scenario.flow}&blocked_port=${scenario.port}`,
+        `${API_BASE}/api/remediation/network/interactive?flow_index=${scenario.flow}&blocked_port=${scenario.port}`,
         { cache: "no-store" }
       );
 

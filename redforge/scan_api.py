@@ -1,16 +1,21 @@
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from redforge.database import get_db
+from redforge.enterprise_security import authenticate
+from redforge.rate_limit import upload_rate_limit
 from redforge.nessus_ingest import ingest_nessus
 from redforge.nuclei_ingest import ingest_nuclei
 from redforge.trivy_ingest import ingest_trivy
 
-router = APIRouter(prefix="/api/scans", tags=["scans"])
+logger = logging.getLogger("redforge.scan_api")
+
+router = APIRouter(prefix="/api/scans", tags=["scans"], dependencies=[Depends(upload_rate_limit)])
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
@@ -56,6 +61,7 @@ def process_upload(scanner: str, file: UploadFile, db: Session) -> dict:
                 raise HTTPException(status_code=400, detail=str(error)) from error
             except SQLAlchemyError as error:
                 db.rollback()
+                logger.exception("Scan import failed")
                 raise HTTPException(
                     status_code=500,
                     detail="Database operation failed",
@@ -66,23 +72,29 @@ def process_upload(scanner: str, file: UploadFile, db: Session) -> dict:
 
 @router.post("/nessus")
 def upload_nessus(
+    request: Request,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    authenticate(request, "analyst")
     return process_upload("nessus", file, db)
 
 
 @router.post("/nuclei")
 def upload_nuclei(
+    request: Request,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    authenticate(request, "analyst")
     return process_upload("nuclei", file, db)
 
 
 @router.post("/trivy")
 def upload_trivy(
+    request: Request,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    authenticate(request, "analyst")
     return process_upload("trivy", file, db)

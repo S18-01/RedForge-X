@@ -1,0 +1,50 @@
+# Heuristic model parameters. Every number here is an assumption, not a measurement.
+# Change them and re-run; `redforge sensitivity` shows how much the ranking depends on them.
+
+# Prior probability that a finding is real, by the strongest kind of evidence behind it.
+# Distinct evidence TYPES are combined with noisy-OR (two banner checks count once).
+confidence_priors:
+  banner: 0.55            # version string match only (Nmap -sV, unauthenticated version check)
+  observed: 0.90          # directly observed state (e.g. Telnet port open)
+  nmap_nse: 0.85          # NSE script reported a vulnerable state
+  nessus_remote: 0.75     # Nessus remote / unauthenticated check
+  nessus_credentialed: 0.92
+  safe_check: 0.97        # RedForge targeted recheck confirmed it
+  pcap: 0.90              # seen on the wire
+  nuclei: 0.88            # Nuclei template matched (active check, template quality varies)
+  trivy: 0.95             # Trivy matched an installed package version against an advisory (says nothing about reachability)
+  burp_certain: 0.90      # Burp Suite issue confidence: Certain
+  burp_firm: 0.75         # Burp issue confidence: Firm
+  burp_tentative: 0.40    # Burp issue confidence: Tentative
+confidence_cap: 0.99
+
+# Exploit maturity multiplier m = min(1, base + kev*KEV + msf*MSF + epss*EPSS)
+maturity:
+  base: 0.40
+  kev: 0.35
+  msf: 0.25
+  epss: 0.50
+  no_cve_default: 0.60
+
+# p(edge) = base_p * maturity * (floor + slope * persona_skill)
+skill_adj:
+  floor: 0.70
+  slope: 0.30
+
+simulation:
+  runs: 5000
+  seed: 1337
+  correlation: 0.70       # 0 = every exploit attempt independent, 1 = same product/version fully shared
+
+# Startup mode (`redforge weekly`, `redforge pr-comment`): no network model, so findings are ranked on their own.
+# risk = cvss/10 * maturity * confidence * exposure   (exposure: how sure we are an attacker can reach it)
+startup:
+  exposure:
+    nuclei: 1.0     # an active check reached it from where the scan ran
+    nmap: 1.0
+    nessus: 1.0
+    burp: 1.0
+    pcap: 0.8
+    trivy: 0.5      # package is installed in an image/repo; reachability from the internet is unknown
+    default: 0.7
+  default_effort_hours: {package_upgrade: 0.5, config_or_code: 1.5}

@@ -1,0 +1,79 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Report name="RedForge synthetic lab">
+<ReportHost name="web01.lab.local"><HostProperties>
+<tag name="host-ip">10.20.1.10</tag><tag name="host-fqdn">web01.lab.local</tag>
+<tag name="operating-system">Ubuntu 20.04</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="80" svc_name="www" protocol="tcp" severity="3" pluginID="153942" pluginName="Apache 2.4.49 &lt; 2.4.50 Path Traversal / Remote Code Execution">
+<cvss3_base_score>7.5</cvss3_base_score>
+<cve>CVE-2021-41773</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="443" svc_name="www" protocol="tcp" severity="2" pluginID="51192" pluginName="SSL Certificate Cannot Be Trusted">
+<cvss3_base_score>6.5</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp1.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.11</tag><tag name="host-fqdn">ftp1.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp2.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.12</tag><tag name="host-fqdn">ftp2.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp3.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.13</tag><tag name="host-fqdn">ftp3.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp4.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.14</tag><tag name="host-fqdn">ftp4.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp5.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.15</tag><tag name="host-fqdn">ftp5.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp6.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.16</tag><tag name="host-fqdn">ftp6.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="db01.lab.local"><HostProperties>
+<tag name="host-ip">10.20.2.50</tag><tag name="host-fqdn">db01.lab.local</tag>
+<tag name="operating-system">Ubuntu 14.04</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="3306" svc_name="mysql" protocol="tcp" severity="4" pluginID="11326" pluginName="MySQL Server Default / Blank Root Password">
+<cvss3_base_score>9.8</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

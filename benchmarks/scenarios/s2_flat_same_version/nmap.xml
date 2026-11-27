@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O --script smb-vuln-ms17-010,ftp-vsftpd-backdoor,mysql-empty-password -oX -" version="7.94">
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.1.10" addrtype="ipv4"/>
+<hostnames><hostname name="web01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack"/><service name="http" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack"/><service name="https" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="8.2p1"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 20.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.11" addrtype="ipv4"/>
+<hostnames><hostname name="ftp1.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.12" addrtype="ipv4"/>
+<hostnames><hostname name="ftp2.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.13" addrtype="ipv4"/>
+<hostnames><hostname name="ftp3.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.14" addrtype="ipv4"/>
+<hostnames><hostname name="ftp4.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.15" addrtype="ipv4"/>
+<hostnames><hostname name="ftp5.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.16" addrtype="ipv4"/>
+<hostnames><hostname name="ftp6.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.20.2.50" addrtype="ipv4"/>
+<hostnames><hostname name="db01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="3306"><state state="open" reason="syn-ack"/><service name="mysql" product="MySQL" version="5.5.47"/>
+<script id="mysql-empty-password" output="root account has empty password"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 14.04" accuracy="95"/></os></host>
+</nmaprun>

@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O --script smb-vuln-ms17-010,ftp-vsftpd-backdoor,mysql-empty-password -oX -" version="7.94">
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.1.10" addrtype="ipv4"/>
+<hostnames><hostname name="web01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack"/><service name="http" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack"/><service name="https" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="8.2p1"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 20.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.1.20" addrtype="ipv4"/>
+<hostnames><hostname name="ftp01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="21"><state state="open" reason="syn-ack"/><service name="ftp" product="vsftpd" version="2.3.4"/>
+<script id="ftp-vsftpd-backdoor" output="VULNERABLE:&#10;vsFTPd version 2.3.4 backdoor&#10;  State: VULNERABLE (Exploitable)&#10;  IDs:  CVE:CVE-2011-2523"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.7p1"/>
+</port>
+</ports>
+<os><osmatch name="Debian 8" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.2.10" addrtype="ipv4"/>
+<hostnames><hostname name="app01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<hostscript><script id="smb-vuln-ms17-010" output="State: VULNERABLE&#10;  Risk factor: HIGH&#10;    Remote Code Execution vulnerability in Microsoft SMBv1 servers (ms17-010)&#10;    IDs: CVE:CVE-2017-0143"/></hostscript>
+<os><osmatch name="Windows Server 2008 R2" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.2.20" addrtype="ipv4"/>
+<hostnames><hostname name="ws01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows 7" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.2.30" addrtype="ipv4"/>
+<hostnames><hostname name="jump01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="7.2p2"/>
+</port>
+<port protocol="tcp" portid="23"><state state="open" reason="syn-ack"/><service name="telnet" product="Linux telnetd" version=""/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 16.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.3.10" addrtype="ipv4"/>
+<hostnames><hostname name="db01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="3306"><state state="open" reason="syn-ack"/><service name="mysql" product="MySQL" version="5.5.47"/>
+<script id="mysql-empty-password" output="root account has empty password"/>
+</port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="netbios-ssn" product="Samba smbd" version="3.0.20"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="6.6.1p1"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 14.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.10.9.5" addrtype="ipv4"/>
+<hostnames><hostname name="kiosk01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows 7" accuracy="95"/></os></host>
+</nmaprun>

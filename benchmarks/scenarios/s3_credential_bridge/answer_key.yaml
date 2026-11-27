@@ -1,0 +1,7 @@
+# Hand-derived answer key.
+# db01 has no vulnerabilities; it falls only through credential reuse after root on app01/jump01 (insider
+# starts in corp and can exploit MS17-010 on app01 directly). Cutting reuse or the corp->data flow is the only single fix.
+min_fixes: 1
+optimal_sets:
+  - ["creds:corp-admin"]
+  - ["net:F3"]

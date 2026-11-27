@@ -1,4 +1,4 @@
-from fastapi.middleware.cors import CORSMiddleware
+﻿from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -436,6 +436,9 @@ def get_interactive_network_remediation(
 from redforge.scan_api import router as scan_router
 
 app.include_router(scan_router)
+
+from redforge.plan_api import router as plan_router
+app.include_router(plan_router)
 
 from redforge.correlated_api import router as correlated_router
 app.include_router(correlated_router)

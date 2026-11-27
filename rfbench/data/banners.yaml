@@ -1,0 +1,4 @@
+# Banner-only inference (low confidence: version string match, nothing confirmed).
+- {product_re: '(?i)apache httpd', version_re: '^2\.4\.49$', tag: web_rce_apache, cves: [CVE-2021-41773], title: "Apache HTTP Server 2.4.49 path traversal / RCE"}
+- {product_re: '(?i)vsftpd', version_re: '^2\.3\.4$', tag: ftp_backdoor, cves: [CVE-2011-2523], title: "vsftpd 2.3.4 backdoor"}
+- {product_re: '(?i)samba smbd', version_re: '^3\.0\.(20|21|22|23|24)', tag: samba_usermap, cves: [CVE-2007-2447], title: "Samba 3.0.x usermap script command execution"}

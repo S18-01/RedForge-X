@@ -1,0 +1,10 @@
+# Hand-derived answer key.
+# One entry path (web01 Apache) and one exit (db blank password), joined by flows F1/F2.
+# Any single cut disconnects the jewel: patch web01, block F2, fix the DB password,
+# or patch vsftpd on all six office hosts at once.
+min_fixes: 1
+optimal_sets:
+  - ["net:F2"]
+  - ["patch:db_blank_password@10.20.2.50"]
+  - ["patch:ftp_backdoor"]
+  - ["patch:web_rce_apache@10.20.1.10"]

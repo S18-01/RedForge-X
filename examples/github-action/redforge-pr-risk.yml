@@ -1,0 +1,53 @@
+# Copy to .github/workflows/redforge-pr-risk.yml in the repository you want to protect.
+# On every pull request it scans the base and the head with Trivy, then comments how the risk changed.
+# Pin the third-party action versions below to ones you have reviewed before relying on this.
+name: RedForge PR risk
+on:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  risk-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install RedForge X engine
+        run: pip install "git+https://github.com/S18-01/RedForge-X.git"   # private repo: use a deploy key or vendor the package
+      - name: Scan the base branch
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          format: json
+          output: base.json
+          scan-ref: .
+        env:
+          GIT_REF: ${{ github.event.pull_request.base.sha }}
+      - name: Switch to the pull request head and scan again
+        run: git checkout ${{ github.event.pull_request.head.sha }}
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          format: json
+          output: head.json
+          scan-ref: .
+      - name: Compare
+        run: |
+          python -m rfbench pr-comment --base-trivy base.json --head-trivy head.json -o comment.md --fail-over 1.0 || echo "RISK_GATE_FAILED=1" >> "$GITHUB_ENV"
+      - name: Comment on the pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number, body: fs.readFileSync('comment.md', 'utf8'),
+            });
+      - name: Fail if the risk gate tripped
+        if: env.RISK_GATE_FAILED == '1'
+        run: exit 1

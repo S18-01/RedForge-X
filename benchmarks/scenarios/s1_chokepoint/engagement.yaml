@@ -1,0 +1,20 @@
+# Engagement file: what you may test, how the network is segmented, what matters.
+name: redforge-demo-lab
+authorized: ["10.10.0.0/16", "*.lab.local"]     # fail-closed scope guard: anything else is dropped at ingest
+zones:
+  internet: {cidrs: []}
+  dmz:   {cidrs: ["10.10.1.0/24"]}
+  corp:  {cidrs: ["10.10.2.0/24"]}
+  data:  {cidrs: ["10.10.3.0/24"]}
+  guest: {cidrs: ["10.10.9.0/24"]}
+flows:                                           # allowed traffic between zones (same-zone traffic is always allowed)
+  - {id: F1, from: internet, to: dmz,   ports: [80, 443, 21], name: "Internet to DMZ web/FTP"}      # no fix_effort = business-critical, never offered as a fix
+  - {id: F2, from: dmz,      to: corp,  ports: [445, 22],     name: "DMZ to corp SMB/SSH (legacy rule)", fix_effort: 4}
+  - {id: F3, from: corp,     to: data,  ports: [3306, 445],   name: "Corp to data DB/SMB",             fix_effort: 6}
+  - {id: F4, from: internet, to: guest, ports: [3389],        name: "Internet to guest kiosk RDP",     fix_effort: 2}
+credential_domains:
+  corp-admin: ["10.10.2.10", "10.10.2.30", "10.10.3.10"]   # hosts sharing an admin credential
+crown_jewels:
+  - {host: "10.10.3.10", min_level: user, value: 500000, name: "Customer database"}
+personas: {opportunist: 0.3, insider: 0.3, targeted: 0.4}   # weights
+simulation: {runs: 5000, seed: 1337, correlation: 0.7}

@@ -1,0 +1,16 @@
+# Attacker personas. `vantage` is the network zone the attacker starts in.
+opportunist:
+  vantage: internet
+  skill: 0.40
+  needs_public_exploit: true     # without a Metasploit module or KEV listing, success is scaled by nonpublic_factor
+  nonpublic_factor: 0.25
+insider:
+  vantage: corp
+  skill: 0.60
+  needs_public_exploit: false
+  nonpublic_factor: 1.0
+targeted:
+  vantage: internet
+  skill: 0.90
+  needs_public_exploit: false
+  nonpublic_factor: 1.0

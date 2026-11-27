@@ -22,9 +22,9 @@ def database_url():
         "postgresql+psycopg",
         username="redforge",
         password=os.environ.get("POSTGRES_PASSWORD") or values["POSTGRES_PASSWORD"],
-        host="127.0.0.1",
-        port=5433,
-        database="redforge",
+        host=os.environ.get("REDFORGE_DB_HOST", "127.0.0.1"),
+        port=int(os.environ.get("REDFORGE_DB_PORT", "5433")),
+        database=os.environ.get("REDFORGE_DATABASE", "redforge"),
     )
 
 def run_migrations_offline():
