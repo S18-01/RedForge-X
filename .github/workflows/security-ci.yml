@@ -7,6 +7,20 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-password
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: redforge
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: redforge
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U redforge -d redforge"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,7 +32,11 @@ jobs:
           pip install -e . pytest httpx bandit pip-audit
       - name: Compile Python sources
         run: python -m compileall -q redforge rfbench tests
-      - name: Run backend tests
+      - name: Create test database and apply migrations
+        run: |
+          PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -p 5433 -U redforge -d postgres -c "CREATE DATABASE redforge_test"
+          REDFORGE_DATABASE=redforge_test alembic upgrade head
+      - name: Run backend and engine tests
         run: python -m pytest -q
       - name: Static security checks
         run: bandit -q -r redforge rfbench -ll
