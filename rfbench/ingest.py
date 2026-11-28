@@ -26,8 +26,8 @@ def sha256_file(path):
 
 
 def finding_id(ip, port, tag, title):
-    key = tag if tag != "untagged" else "untagged-" + hashlib.sha1((title or "").encode()).hexdigest()[:6]
-    return "F-" + hashlib.sha1(f"{ip}|{port or 0}|{key}".encode()).hexdigest()[:8]
+    key = tag if tag != "untagged" else "untagged-" + hashlib.sha1((title or "").encode(), usedforsecurity=False).hexdigest()[:6]
+    return "F-" + hashlib.sha1(f"{ip}|{port or 0}|{key}".encode(), usedforsecurity=False).hexdigest()[:8]
 
 
 def combine_confidence(evidence_types, priors, cap):
