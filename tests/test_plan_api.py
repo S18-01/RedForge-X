@@ -69,3 +69,21 @@ def test_api_keys_protect_uploads_and_plan(client, monkeypatch):
     assert client.get("/api/fix-plan", headers={"x-redforge-api-key": "viewer-secret"}).status_code == 200
     r = client.post("/api/scans/trivy", files={"file": ("r.json", b"{}")}, headers={"x-redforge-api-key": "viewer-secret"})
     assert r.status_code == 403  # viewers may read, not upload
+
+
+def test_alerts_flags_known_exploited_cve():
+    rows = ROWS + [vuln(finding_id="k", host_address="203.0.113.10", port=80, protocol="tcp", plugin_id="NUCLEI:x",
+                        title="Apache path traversal", cves=["CVE-2021-41773"])]
+    db = Mock()
+    db.query.return_value.all.return_value = rows
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        with TestClient(app) as c:
+            r = c.get("/api/alerts")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["summary"]["known_exploited"] == 1
+    assert body["alerts"][0]["cve"] == "CVE-2021-41773"
+    assert body["alerts"][0]["severity"] == "critical"
