@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
 
 export type ShellTab = {
   id: string;
@@ -12,12 +13,20 @@ export type ShellTab = {
 
 type Props = {
   tabs: ShellTab[];
+  activeId: string;
   banner?: ReactNode;
 };
 
-export default function AppShell({ tabs, banner }: Props) {
-  const [activeId, setActiveId] = useState(tabs[0].id);
+export default function AppShell({ tabs, activeId, banner }: Props) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [target, setTarget] = useState<string | null>(null);
   const current = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
+  const highlighted = pending && target ? target : current.id;
+  const open = (id: string) => {
+    setTarget(id);
+    startTransition(() => router.push(`/?tab=${id}`, { scroll: false }));
+  };
   const groups = Array.from(new Set(tabs.map((tab) => tab.group)));
 
   return (
@@ -43,12 +52,12 @@ export default function AppShell({ tabs, banner }: Props) {
                 {tabs
                   .filter((tab) => tab.group === group)
                   .map((tab) => {
-                    const isActive = tab.id === current.id;
+                    const isActive = tab.id === highlighted;
                     return (
                       <li key={tab.id} className="shrink-0">
                         <button
                           type="button"
-                          onClick={() => setActiveId(tab.id)}
+                          onClick={() => open(tab.id)}
                           aria-current={isActive ? "page" : undefined}
                           className={`w-full rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                             isActive
@@ -67,7 +76,10 @@ export default function AppShell({ tabs, banner }: Props) {
         </nav>
       </aside>
 
-      <main className="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-8">
+      <main
+        aria-busy={pending}
+        className={`min-w-0 flex-1 px-5 py-6 transition-opacity md:px-10 md:py-8 ${pending ? "opacity-50" : ""}`}
+      >
         <header className="mb-6 border-b border-slate-800 pb-5">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{current.label}</h1>
           <p className="mt-1 text-sm text-slate-400">{current.description}</p>
@@ -75,7 +87,7 @@ export default function AppShell({ tabs, banner }: Props) {
         {banner}
         <div className="space-y-6">{current.node}</div>
         <footer className="mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
-          Open-source portfolio project, not a certified security product. Only scan systems you
+          RedForge X is open source and is not a certified security product. Only scan systems you
           own or are authorized to test.
         </footer>
       </main>
