@@ -1,6 +1,6 @@
-﻿from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException, Request
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from redforge.database import get_db
@@ -75,6 +75,14 @@ def list_services(db: Session = Depends(get_db)):
     }
 
 from redforge.pg_models import VulnerabilityRecord
+
+
+@app.get("/api/vulnerabilities/summary")
+def vulnerability_summary(db: Session = Depends(get_db)):
+    """Counts only (no finding text), so the Overview does not download every finding."""
+    rows = db.query(VulnerabilityRecord.severity, func.count()).group_by(VulnerabilityRecord.severity).all()
+    counts = {str(severity or "").lower(): int(n) for severity, n in rows}
+    return {"count": sum(counts.values()), "severity_counts": counts}
 
 
 @app.get("/api/vulnerabilities")
@@ -438,6 +446,7 @@ from redforge.scan_api import router as scan_router
 app.include_router(scan_router)
 
 from redforge.plan_api import router as plan_router
+
 app.include_router(plan_router)
 
 from redforge.correlated_api import router as correlated_router

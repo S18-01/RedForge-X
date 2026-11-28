@@ -9,8 +9,7 @@ scripts/daily_alerts.py does the downloading, the diffing against yesterday and 
 """
 from __future__ import annotations
 
-from .dbadapter import findings_from_rows
-from .startup import build_fixes
+from .dbadapter import engine_from_rows
 
 EPSS_THRESHOLD = 0.5   # alert when the estimated 30-day exploitation chance is at least 50%
 EPSS_JUMP = 0.2        # re-alert when it rises by at least 20 points since we last told you
@@ -44,8 +43,7 @@ def compute_alerts(rows, cfg, state=None, epss_threshold=EPSS_THRESHOLD):
     new:     the ones that are new or have got worse since `state` (what a notification should say).
     state:   pass it back in next time. `None` means first run, so everything counts as new.
     """
-    findings = findings_from_rows(rows, cfg)
-    fixes = build_fixes(findings, cfg)
+    findings, fixes = engine_from_rows(rows, cfg)
 
     fix_for = {}
     for rank, item in enumerate(fixes, 1):
