@@ -10,7 +10,7 @@ What each tool says about itself, checked on 27 Nov 2026, and where RedForge X h
 | Exploit data (EPSS, CISA KEV) | Fields exist, not looked up in open source; Pro looks them up | Not described | Not described | Reads EPSS / KEV / Metasploit files you load; ships only a small sample |
 | What to fix first | Ordered by severity and CVSS in open source; Pro adds priority scores and a ranked "Root Causes" list | Not described | Not described | Fixes grouped (one package upgrade counts once), ranked by risk per hour, with steps and how to verify |
 | Team features, users, SSO, integrations | Extensive | Extensive | Extensive | API keys with three roles; no accounts, no SSO |
-| Maturity | Years of production use | Years of production use | Years of production use | Portfolio project; tested on one lab target |
+| Maturity | Years of production use | Years of production use | Years of production use | Early-stage; tested on one lab target |
 
 ## Where RedForge X is actually different
 

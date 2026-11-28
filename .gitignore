@@ -43,3 +43,8 @@ epss.csv.gz
 intel.csv
 
 alert_state.json
+
+fix_report.json
+alert_state.json
+alert_job.log
+intel.csv
