@@ -9,10 +9,14 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@xyflow/react": "^13.0.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-force-graph-3d": "^1.29.3",
+    "three": "^0.187.0",
+    "three-spritetext": "^1.10.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
@@ -20,6 +24,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",

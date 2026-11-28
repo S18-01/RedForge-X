@@ -47,3 +47,19 @@ def fix_plan(request: Request, top: int = Query(10, ge=1, le=50), db: Session = 
     plan["intel_note"] = _intel_note()
     plan["intel_is_sample"] = not os.environ.get("REDFORGE_INTEL")
     return plan
+
+
+@router.get("/alerts")
+def threat_alerts(request: Request, limit: int = Query(50, ge=1, le=200), db: Session = Depends(get_db)):
+    """Findings whose CVE is known-exploited (CISA KEV), has a public exploit, or has a high EPSS score."""
+    authenticate(request, "viewer")
+    from rfbench.alerts import compute_alerts
+
+    rows = [_row(v) for v in db.query(VulnerabilityRecord).all()]
+    result = compute_alerts(rows, _config())
+    return {
+        "summary": result["summary"],
+        "alerts": result["current"][:limit],
+        "intel_note": _intel_note(),
+        "intel_is_sample": not os.environ.get("REDFORGE_INTEL"),
+    }
