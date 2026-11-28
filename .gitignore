@@ -29,3 +29,10 @@ frontend/playwright-report/
 *.backup.*
 .env.*
 !.env.example
+
+.env
+lab_*
+diag_*.py
+*.backup
+plan.json
+vulns.json

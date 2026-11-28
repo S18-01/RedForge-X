@@ -1,3 +1,5 @@
+import FixPlan from "./FixPlan";
+import MissionControl from "./MissionControl";
 import EnterpriseWorkbench from "./EnterpriseWorkbench";
 import { connection } from "next/server";
 import ScannerUpload from "./ScannerUpload";
@@ -18,6 +20,7 @@ import RemediationAnalytics, {
 import NetworkSecurityAnalytics, {
   type NetworkSimulationData,
 } from "./NetworkSecurityAnalytics";
+import { API_BASE } from "../lib/api";
 
 type AttackGraphResponse = {
   node_count: number;
@@ -57,7 +60,7 @@ type SimulationResponse = {
 
 async function getNetworkSimulation(): Promise<NetworkSimulationData> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/network-simulation",
+    `${API_BASE}/api/network-simulation`,
     { cache: "no-store" }
   );
 
@@ -71,7 +74,7 @@ async function getNetworkSimulation(): Promise<NetworkSimulationData> {
 
 async function getRemediationSimulation(): Promise<RemediationData> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/remediation/what-if",
+    `${API_BASE}/api/remediation/what-if`,
     { cache: "no-store" }
   );
 
@@ -84,7 +87,7 @@ async function getRemediationSimulation(): Promise<RemediationData> {
 
 async function getDemoSimulation(): Promise<SimulationResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/demo-simulation",
+    `${API_BASE}/api/demo-simulation`,
     { cache: "no-store" }
   );
 
@@ -97,7 +100,7 @@ async function getDemoSimulation(): Promise<SimulationResponse> {
 
 async function getDemoAttackGraph(): Promise<AttackGraphResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/demo-attack-graph",
+    `${API_BASE}/api/demo-attack-graph`,
     { cache: "no-store" }
   );
 
@@ -110,7 +113,7 @@ async function getDemoAttackGraph(): Promise<AttackGraphResponse> {
 
 async function getAttackGraph(): Promise<AttackGraphResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/attack-graph",
+    `${API_BASE}/api/attack-graph`,
     { cache: "no-store" }
   );
 
@@ -159,7 +162,7 @@ type VulnerabilityResponse = {
 
 async function getVulnerabilities(): Promise<VulnerabilityResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/vulnerabilities",
+    `${API_BASE}/api/vulnerabilities`,
     { cache: "no-store" }
   );
 
@@ -201,17 +204,22 @@ async function DashboardContent() {
     edges: [],
   };
 
-  try {
-    [data, hostData, graphData, demoGraphData, simulationData] = await Promise.all([
+  // One failing endpoint must not blank the whole page: load each independently.
+  const [vulnResult, hostResult, graphResult, demoGraphResult, simResult] =
+    await Promise.allSettled([
       getVulnerabilities(),
       getHostIntelligence(),
       getAttackGraph(),
       getDemoAttackGraph(),
       getDemoSimulation(),
     ]);
-  } catch {
-    apiError = true;
-  }
+
+  if (vulnResult.status === "fulfilled") data = vulnResult.value;
+  else apiError = true;
+  if (hostResult.status === "fulfilled") hostData = hostResult.value;
+  if (graphResult.status === "fulfilled") graphData = graphResult.value;
+  if (demoGraphResult.status === "fulfilled") demoGraphData = demoGraphResult.value;
+  if (simResult.status === "fulfilled") simulationData = simResult.value;
 
   const counts = {
     critical: 0,
@@ -253,7 +261,7 @@ async function DashboardContent() {
             Security Intelligence Dashboard
           </h1>
           <p className="mt-3 text-slate-400">
-            Vulnerability intelligence and attack surface visibility
+            Scan results, grouped into the fixes that matter most
           </p>
         </header>
 
@@ -262,6 +270,8 @@ async function DashboardContent() {
             Backend unavailable. Start FastAPI on port 8000 to load live data.
           </div>
         )}
+
+        <FixPlan />
 
         <section className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {[
@@ -388,6 +398,13 @@ async function DashboardContent() {
           </div>
         </section>
 
+        <p className="mt-10 rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm text-slate-400">
+          The next three sections (mission control, attack graph and Monte Carlo) use <strong>built-in demo
+          data</strong>, not your scans, unless the selector says live.
+        </p>
+
+        <MissionControl graph={demoGraphData} />
+
         <AttackGraphSelector
           liveGraph={graphData}
           demoGraph={demoGraphData}
@@ -424,7 +441,7 @@ async function DashboardContent() {
         </section>
         <EnterpriseWorkbench />
         <footer className="mt-8 text-center text-xs text-slate-500">
-          RedForge X | Enterprise Security Intelligence Platform
+          RedForge X | open-source portfolio project, not a certified security product
         </footer>
       </div>
     </main>
@@ -434,7 +451,7 @@ async function DashboardContent() {
 
 async function getHostIntelligence(): Promise<HostIntelligenceResponse> {
   const response = await fetch(
-    "http://127.0.0.1:8000/api/host-intelligence",
+    `${API_BASE}/api/host-intelligence`,
     { cache: "no-store" }
   );
 
@@ -449,7 +466,7 @@ async function getHostIntelligence(): Promise<HostIntelligenceResponse> {
 async function getNetworkRemediationData() {
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/remediation/network",
+      `${API_BASE}/api/remediation/network`,
       { cache: "no-store" }
     );
 

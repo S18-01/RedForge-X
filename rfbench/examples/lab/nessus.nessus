@@ -1,0 +1,92 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Report name="RedForge synthetic lab">
+<ReportHost name="web01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.1.10</tag><tag name="host-fqdn">web01.lab.local</tag>
+<tag name="operating-system">Ubuntu 20.04</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="80" svc_name="www" protocol="tcp" severity="3" pluginID="153942" pluginName="Apache 2.4.49 &lt; 2.4.50 Path Traversal / Remote Code Execution">
+<cvss3_base_score>7.5</cvss3_base_score>
+<cve>CVE-2021-41773</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="443" svc_name="www" protocol="tcp" severity="2" pluginID="51192" pluginName="SSL Certificate Cannot Be Trusted">
+<cvss3_base_score>6.5</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ftp01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.1.20</tag><tag name="host-fqdn">ftp01.lab.local</tag>
+<tag name="operating-system">Debian 8</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="21" svc_name="ftp" protocol="tcp" severity="4" pluginID="55523" pluginName="vsftpd Smiley Face Backdoor">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2011-2523</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="app01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.2.10</tag><tag name="host-fqdn">app01.lab.local</tag>
+<tag name="operating-system">Windows Server 2008 R2</tag><tag name="Credentialed_Scan">true</tag>
+</HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="4" pluginID="97833" pluginName="MS17-010: Security Update for Microsoft Windows SMB Server (ETERNALBLUE)">
+<cvss3_base_score>8.1</cvss3_base_score>
+<cve>CVE-2017-0143</cve>
+<cve>CVE-2017-0144</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="2" pluginID="57608" pluginName="SMB Signing not required">
+<cvss3_base_score>5.3</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="ws01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.2.20</tag><tag name="host-fqdn">ws01.lab.local</tag>
+<tag name="operating-system">Windows 7</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="4" pluginID="97833" pluginName="MS17-010: Security Update for Microsoft Windows SMB Server (ETERNALBLUE)">
+<cvss3_base_score>8.1</cvss3_base_score>
+<cve>CVE-2017-0144</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="3389" svc_name="msrdp" protocol="tcp" severity="4" pluginID="125313" pluginName="Microsoft Windows RDP Remote Code Execution (BlueKeep)">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2019-0708</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="jump01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.2.30</tag><tag name="host-fqdn">jump01.lab.local</tag>
+<tag name="operating-system">Ubuntu 16.04</tag><tag name="Credentialed_Scan">true</tag>
+</HostProperties>
+<ReportItem port="0" svc_name="general" protocol="tcp" severity="3" pluginID="94039" pluginName="Linux Kernel &lt; 4.8.3 Local Privilege Escalation (Dirty COW)">
+<cvss3_base_score>7.0</cvss3_base_score>
+<cve>CVE-2016-5195</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="23" svc_name="telnet" protocol="tcp" severity="2" pluginID="42263" pluginName="Unencrypted Telnet Server">
+<cvss3_base_score>5.0</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="22" svc_name="ssh" protocol="tcp" severity="1" pluginID="70658" pluginName="SSH Server CBC Mode Ciphers Enabled">
+<cvss3_base_score>2.6</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="db01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.3.10</tag><tag name="host-fqdn">db01.lab.local</tag>
+<tag name="operating-system">Ubuntu 14.04</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="3306" svc_name="mysql" protocol="tcp" severity="4" pluginID="11326" pluginName="MySQL Server Default / Blank Root Password">
+<cvss3_base_score>9.8</cvss3_base_score>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="3" pluginID="55713" pluginName="Samba 'username map script' Command Execution">
+<cvss3_base_score>6.0</cvss3_base_score>
+<cve>CVE-2007-2447</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+<ReportHost name="kiosk01.lab.local"><HostProperties>
+<tag name="host-ip">10.10.9.5</tag><tag name="host-fqdn">kiosk01.lab.local</tag>
+<tag name="operating-system">Windows 7</tag><tag name="Credentialed_Scan">false</tag>
+</HostProperties>
+<ReportItem port="3389" svc_name="msrdp" protocol="tcp" severity="4" pluginID="125313" pluginName="Microsoft Windows RDP Remote Code Execution (BlueKeep)">
+<cvss3_base_score>9.8</cvss3_base_score>
+<cve>CVE-2019-0708</cve>
+<plugin_output></plugin_output></ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="4" pluginID="97833" pluginName="MS17-010: Security Update for Microsoft Windows SMB Server (ETERNALBLUE)">
+<cvss3_base_score>8.1</cvss3_base_score>
+<cve>CVE-2017-0144</cve>
+<plugin_output></plugin_output></ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

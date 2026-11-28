@@ -13,18 +13,21 @@ import redforge.evidence_models  # Register unified evidence tables
 target_metadata = Base.metadata
 
 def database_url():
-    values = dict(
-        line.split("=", 1)
-        for line in Path(".env").read_text().splitlines()
-        if "=" in line and not line.startswith("#")
-    )
+    password = os.environ.get("POSTGRES_PASSWORD")
+    if not password:
+        values = dict(
+            line.split("=", 1)
+            for line in Path(".env").read_text().splitlines()
+            if "=" in line and not line.startswith("#")
+        )
+        password = values["POSTGRES_PASSWORD"]
     return URL.create(
         "postgresql+psycopg",
         username="redforge",
-        password=os.environ.get("POSTGRES_PASSWORD") or values["POSTGRES_PASSWORD"],
-        host="127.0.0.1",
-        port=5433,
-        database="redforge",
+        password=password,
+        host=os.environ.get("REDFORGE_DB_HOST") or os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+        port=int(os.environ.get("REDFORGE_DB_PORT") or os.environ.get("POSTGRES_PORT", "5433")),
+        database=os.environ.get("REDFORGE_DATABASE", "redforge"),
     )
 
 def run_migrations_offline():

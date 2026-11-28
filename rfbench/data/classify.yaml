@@ -1,0 +1,97 @@
+# Maps scanner output to capability tags. First matching entry wins.
+tags:
+  - tag: smbv1_rce
+    cves: [CVE-2017-0143, CVE-2017-0144, CVE-2017-0145, CVE-2017-0146, CVE-2017-0148]
+    title_re: ['(?i)ms17-010', '(?i)eternalblue']
+  - tag: web_rce_apache
+    cves: [CVE-2021-41773, CVE-2021-42013]
+  - tag: ftp_backdoor
+    cves: [CVE-2011-2523]
+    title_re: ['(?i)vsftpd.*backdoor']
+  - tag: samba_usermap
+    cves: [CVE-2007-2447]
+    title_re: ['(?i)samba.*usermap']
+  - tag: rdp_rce
+    cves: [CVE-2019-0708]
+    title_re: ['(?i)bluekeep']
+  - tag: db_blank_password
+    title_re: ['(?i)(mysql|postgres|mssql|mongo).*(blank|empty|default).*password', '(?i)empty password']
+  - tag: default_creds
+    title_re: ['(?i)default (account|credential|password|login)']
+  - tag: ssh_weak_password
+    title_re: ['(?i)ssh.*(weak|default).*(password|credential)']
+  - tag: local_privesc
+    cves: [CVE-2016-5195, CVE-2021-4034, CVE-2021-3156]
+    title_re: ['(?i)privilege escalation', '(?i)dirty ?cow']
+  - tag: cleartext_service
+    title_re: ['(?i)unencrypted telnet', '(?i)telnet.*(cleartext|unencrypted)']
+  - tag: web_sqli
+    title_re: ['(?i)sql injection']
+  - tag: web_cmd_injection
+    title_re: ['(?i)(os|operating system) command injection']
+  # Tags below are produced by Burp / pcap parsers and by manual import; they have no Nessus title pattern.
+  - {tag: cleartext_creds_observed}
+  - {tag: smbv1_enabled}
+  - {tag: weak_tls}
+
+# NSE scripts that confirm a vulnerable state. `intrusive: true` marks scripts that try an exploit or a login
+# (Nmap categories exploit/intrusive/auth): a LIVE recheck with them needs `verify --allow-intrusive`. `positive` is a regex over the script output.
+# These are also the targeted rechecks used by `redforge verify`.
+nse:
+  smb-vuln-ms17-010:
+    {tag: smbv1_rce, port: 445, positive: '(?<!NOT )VULNERABLE', title: "MS17-010 SMB remote code execution (EternalBlue class)"}
+  ftp-vsftpd-backdoor:
+    {tag: ftp_backdoor, port: 21, positive: '(?<!NOT )VULNERABLE', title: "vsftpd 2.3.4 backdoor command execution", intrusive: true}
+  mysql-empty-password:
+    {tag: db_blank_password, port: 3306, positive: '(?i)account has empty password', title: "MySQL account with empty password", intrusive: true}
+  http-default-accounts:
+    {tag: default_creds, port: 80, positive: '(?i)credentials found|valid credentials', title: "Web application default credentials", intrusive: true}
+
+# Service-level observations that are findings on their own.
+service_tags:
+  - {service: telnet, tag: cleartext_service, title: "Unencrypted Telnet service exposed"}
+
+# Burp Suite issue names -> tags (issue names are matched case-insensitively).
+burp:
+  - {tag: web_sqli,            name_re: '(?i)sql injection'}
+  - {tag: web_cmd_injection,   name_re: '(?i)(os|operating system) command injection'}
+  - {tag: web_path_traversal,  name_re: '(?i)path traversal'}
+  - {tag: web_ssrf,            name_re: '(?i)server-side request forgery'}
+  - {tag: web_xss,             name_re: '(?i)cross-site scripting'}
+  - {tag: cleartext_service,   name_re: '(?i)cleartext submission of password'}
+
+# OWASP Top 10:2021 view for web-facing tags (edit if you track another edition).
+owasp:
+  web_sqli:                 "A03:2021 Injection"
+  web_cmd_injection:        "A03:2021 Injection"
+  web_xss:                  "A03:2021 Injection"
+  web_path_traversal:       "A01:2021 Broken Access Control"
+  web_ssrf:                 "A10:2021 Server-Side Request Forgery"
+  web_rce_apache:           "A06:2021 Vulnerable and Outdated Components"
+  default_creds:            "A07:2021 Identification and Authentication Failures"
+  ssh_weak_password:        "A07:2021 Identification and Authentication Failures"
+  cleartext_service:        "A02:2021 Cryptographic Failures"
+  cleartext_creds_observed: "A02:2021 Cryptographic Failures"
+  weak_tls:                 "A02:2021 Cryptographic Failures"
+  db_blank_password:        "A05:2021 Security Misconfiguration"
+
+# Metasploit CHECK-ONLY validation. `scanner` modules are run (they only detect); `check` modules get the `check` command,
+# never `exploit`/`run`. Module names are from memory of the Metasploit tree: confirm each with `search` in your msfconsole.
+msf_checks:
+  smbv1_rce:      {module: auxiliary/scanner/smb/smb_ms17_010,             mode: scanner, port: 445}
+  rdp_rce:        {module: auxiliary/scanner/rdp/cve_2019_0708_bluekeep,   mode: scanner, port: 3389}
+  web_rce_apache: {module: exploit/multi/http/apache_normalize_path_rce,   mode: check,   port: 80}
+# Which tag a line of msfconsole output refers to (used by `redforge msf-import`; pass --tag to override).
+msf_output_tags:
+  - {re: '(?i)ms17-010',                tag: smbv1_rce}
+  - {re: '(?i)bluekeep|cve-2019-0708',  tag: rdp_rce}
+  - {re: '(?i)apache|normalize',        tag: web_rce_apache}
+
+# Nuclei: template id + tags are matched against these (first match wins). CVE ids also go through the `tags` list above.
+nuclei:
+  - {tag: default_creds,  template_re: '(?i)default-login|default-credential'}
+  - {tag: web_sqli,       template_re: '(?i)sql-?injection|\bsqli\b'}
+  - {tag: web_cmd_injection, template_re: '(?i)command-injection|\bos-command\b'}
+  - {tag: web_path_traversal, template_re: '(?i)path-traversal|\blfi\b'}
+  - {tag: web_xss,        template_re: '(?i)\bxss\b'}
+  - {tag: web_ssrf,       template_re: '(?i)\bssrf\b'}

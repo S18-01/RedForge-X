@@ -1,4 +1,5 @@
 import FindingsExplorer from "./FindingsExplorer";
+import { API_BASE } from "../lib/api";
 
 type Finding = {
   id: number;
@@ -29,7 +30,7 @@ async function loadFindings(): Promise<FindingsResponse | null> {
 
     do {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/correlated-findings?limit=200&offset=${findings.length}`,
+        `${API_BASE}/api/correlated-findings?limit=200&offset=${findings.length}`,
         { cache: "no-store" }
       );
 

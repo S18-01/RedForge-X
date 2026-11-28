@@ -1,0 +1,11 @@
+# ILLUSTRATIVE sample snapshot for the demo and tests. Values are approximate, not authoritative.
+# Import real feeds with: redforge intel import --epss epss.csv --kev kev.csv --msf msf_cves.txt -o intel.csv
+cve,cvss,epss,kev,msf
+CVE-2017-0144,8.1,0.97,1,1
+CVE-2017-0143,8.1,0.96,1,1
+CVE-2021-41773,7.5,0.97,1,1
+CVE-2021-42013,9.8,0.97,1,1
+CVE-2011-2523,9.8,0.90,0,1
+CVE-2007-2447,6.0,0.90,0,1
+CVE-2019-0708,9.8,0.97,1,1
+CVE-2016-5195,7.0,0.90,1,1

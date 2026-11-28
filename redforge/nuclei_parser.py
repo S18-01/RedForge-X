@@ -46,8 +46,10 @@ def parse_nuclei(path: str | Path) -> tuple[list[NucleiFinding], str]:
             if not isinstance(target, str) or not target.strip():
                 raise ValueError("Missing target")
 
-            parsed = urlsplit(target)
-            if parsed.scheme.lower() not in {"http", "https"}:
+            # Network templates (tcp, ssl, dns...) report a bare "host:port".
+            bare_host_port = "://" not in target
+            parsed = urlsplit(("tcp://" + target.strip()) if bare_host_port else target)
+            if not bare_host_port and parsed.scheme.lower() not in {"http", "https"}:
                 raise ValueError("Only HTTP/HTTPS targets are supported")
 
             hostname = parsed.hostname
@@ -59,7 +61,11 @@ def parse_nuclei(path: str | Path) -> tuple[list[NucleiFinding], str]:
             except ValueError as exc:
                 raise ValueError("Invalid target port") from exc
 
-            port = port or (443 if parsed.scheme.lower() == "https" else 80)
+            if bare_host_port:
+                if port is None:
+                    raise ValueError("Network target has no port")
+            else:
+                port = port or (443 if parsed.scheme.lower() == "https" else 80)
 
             severity = str(info.get("severity", "info")).lower()
             if severity not in SEVERITIES:

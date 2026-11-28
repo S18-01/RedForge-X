@@ -1,0 +1,13 @@
+name: s2-flat-same-version
+authorized: ["10.20.0.0/16", "*.lab.local"]
+zones:
+  internet: {cidrs: []}
+  dmz:    {cidrs: ["10.20.1.0/24"]}
+  office: {cidrs: ["10.20.2.0/24"]}
+flows:
+  - {id: F1, from: internet, to: dmz,    ports: [80, 443], name: "Internet to web"}
+  - {id: F2, from: dmz,      to: office, ports: [21],      name: "DMZ to office FTP", fix_effort: 4}
+crown_jewels:
+  - {host: "10.20.2.50", min_level: user, value: 400000, name: "Customer database"}
+personas: {opportunist: 0.5, targeted: 0.5}
+simulation: {runs: 5000, seed: 1337, correlation: 0.7}

@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="targeted recheck">
+<host><status state="up"/><address addr="10.10.3.10" addrtype="ipv4"/><ports><port protocol="tcp" portid="3306"><state state="open"/><service name="mysql"/><script id="mysql-empty-password" output="root account has empty password"/></port></ports></host>
+</nmaprun>

@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O --script smb-vuln-ms17-010,ftp-vsftpd-backdoor,mysql-empty-password -oX -" version="7.94">
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.30.1.10" addrtype="ipv4"/>
+<hostnames><hostname name="web01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack"/><service name="http" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack"/><service name="https" product="Apache httpd" version="2.4.49"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="8.2p1"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 20.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.30.1.20" addrtype="ipv4"/>
+<hostnames><hostname name="vpn01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="8080"><state state="open" reason="syn-ack"/><service name="http" product="Tomcat" version="9.0"/>
+</port>
+</ports>
+<os><osmatch name="Debian 9" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.30.2.10" addrtype="ipv4"/>
+<hostnames><hostname name="app01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<hostscript><script id="smb-vuln-ms17-010" output="State: VULNERABLE&#10;  Risk factor: HIGH&#10;    Remote Code Execution vulnerability in Microsoft SMBv1 servers (ms17-010)&#10;    IDs: CVE:CVE-2017-0143"/></hostscript>
+<os><osmatch name="Windows Server 2008 R2" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.30.2.30" addrtype="ipv4"/>
+<hostnames><hostname name="jump01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="7.2p2"/>
+</port>
+<port protocol="tcp" portid="23"><state state="open" reason="syn-ack"/><service name="telnet" product="Linux telnetd" version=""/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 16.04" accuracy="95"/></os></host>
+<host><status state="up" reason="syn-ack"/>
+<address addr="10.30.3.10" addrtype="ipv4"/>
+<hostnames><hostname name="db01.lab.local" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows Server 2016" accuracy="95"/></os></host>
+</nmaprun>

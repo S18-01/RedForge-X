@@ -1,0 +1,6 @@
+# Hand-derived answer key.
+# The only host in the data zone is reachable solely over the corp->data flow (F3),
+# so blocking F3 is the unique single-fix solution.
+min_fixes: 1
+optimal_sets:
+  - ["net:F3"]

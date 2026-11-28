@@ -1,0 +1,17 @@
+# Remediation catalog. Effort is in analyst-hours and is an ESTIMATE you should edit.
+tags:
+  smbv1_rce:         {name: "Patch MS17-010 / disable SMBv1",                  setup: 0.5,  per_host: 1.5}
+  web_rce_apache:    {name: "Upgrade Apache httpd to a fixed release",         setup: 0.5,  per_host: 1.0}
+  ftp_backdoor:      {name: "Replace backdoored vsftpd build",                 setup: 0.25, per_host: 0.75}
+  samba_usermap:     {name: "Upgrade Samba / disable username map script",     setup: 0.5,  per_host: 1.0}
+  rdp_rce:           {name: "Patch BlueKeep / put RDP behind a VPN",           setup: 0.5,  per_host: 1.5}
+  default_creds:     {name: "Change default credentials",                      setup: 0.25, per_host: 0.5}
+  db_blank_password: {name: "Set strong DB password and restrict bind address", setup: 0.25, per_host: 0.75}
+  ssh_weak_password: {name: "Enforce SSH keys / strong passwords",             setup: 0.5,  per_host: 0.75}
+  local_privesc:     {name: "Patch local privilege escalation",                setup: 0.5,  per_host: 1.5}
+  cleartext_service: {name: "Replace Telnet with SSH",                         setup: 0.25, per_host: 0.75}
+  cleartext_creds_observed: {name: "Disable cleartext authentication (use SSH/FTPS/HTTPS)", setup: 0.5, per_host: 1.0}
+  web_sqli:          {name: "Fix SQL injection (parameterized queries)",       setup: 1.0,  per_host: 4.0}
+  web_cmd_injection: {name: "Fix OS command injection (no shell, allow-list input)", setup: 1.0, per_host: 3.0}
+credential_domain: {name: "Unique per-host admin credentials (LAPS)", setup: 4.0, per_host: 0.5}
+network_default_effort: 4.0

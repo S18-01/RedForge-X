@@ -1,4 +1,5 @@
 import RemediationIntelligenceTable, { type RemediationAction } from "./RemediationIntelligenceTable";
+import { API_BASE } from "../lib/api";
 
 type PlanResponse = {
   action_count: number;
@@ -16,7 +17,7 @@ async function loadRemediation(): Promise<{ actions: RemediationAction[]; plan: 
     let plan: PlanResponse | null = null;
     do {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/remediation/intelligence?limit=200&offset=${actions.length}`,
+        `${API_BASE}/api/remediation/intelligence?limit=200&offset=${actions.length}`,
         { cache: "no-store" }
       );
       if (!response.ok) throw new Error(`Remediation API returned ${response.status}`);

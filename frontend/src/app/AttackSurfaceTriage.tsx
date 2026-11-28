@@ -1,4 +1,5 @@
 import AttackSurfaceTriageTable from "./AttackSurfaceTriageTable";
+import { API_BASE } from "../lib/api";
 
 type Assessment = {
   finding_id: string;
@@ -28,7 +29,7 @@ async function loadAssessments(): Promise<Assessment[] | null> {
     let count = 0;
     do {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/attack-surface/triage?limit=200&offset=${assessments.length}`,
+        `${API_BASE}/api/attack-surface/triage?limit=200&offset=${assessments.length}`,
         { cache: "no-store" }
       );
       if (!response.ok) throw new Error(`Triage API returned ${response.status}`);
