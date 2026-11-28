@@ -23,34 +23,32 @@ type FindingsResponse = {
   findings: Finding[];
 };
 
+const PAGE = 200;
+
+async function fetchPage(offset: number): Promise<FindingsResponse> {
+  const response = await fetch(`${API_BASE}/api/correlated-findings?limit=${PAGE}&offset=${offset}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(`API returned ${response.status}`);
+  }
+  return (await response.json()) as FindingsResponse;
+}
+
+// First page tells us the total; the remaining pages are then fetched in parallel instead of one after another.
 async function loadFindings(): Promise<FindingsResponse | null> {
   try {
-    const findings: Finding[] = [];
-    let total = 0;
-
-    do {
-      const response = await fetch(
-        `${API_BASE}/api/correlated-findings?limit=200&offset=${findings.length}`,
-        { cache: "no-store" }
-      );
-
-      if (!response.ok) {
-        throw new Error(`API returned ${response.status}`);
-      }
-
-      const batch = (await response.json()) as FindingsResponse;
-      total = batch.count;
-
-      if (batch.findings.length === 0 && findings.length < total) {
-        throw new Error("Incomplete findings response");
-      }
-
-      findings.push(...batch.findings);
-    } while (findings.length < total);
-
-    const data: FindingsResponse = { count: total, findings };
-
-    return data;
+    const first = await fetchPage(0);
+    const total = first.count;
+    const offsets: number[] = [];
+    for (let offset = PAGE; offset < total; offset += PAGE) offsets.push(offset);
+    const rest = await Promise.all(offsets.map(fetchPage));
+    const findings: Finding[] = [...first.findings];
+    for (const batch of rest) findings.push(...batch.findings);
+    if (findings.length < total) {
+      throw new Error("Incomplete findings response");
+    }
+    return { count: total, findings };
   } catch {
     return null;
   }
