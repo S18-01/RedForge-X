@@ -20,7 +20,7 @@ export type RemediationAction = {
   exploitability_verified: boolean;
 };
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 const fmt = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 export default function RemediationIntelligenceTable({
@@ -91,11 +91,11 @@ export default function RemediationIntelligenceTable({
           <tbody>
             {visible.map((a) => (
               <tr key={a.action_id} className="border-b border-slate-800 align-top">
-                <td className="px-3 py-4 font-semibold text-red-300">#{a.priority_rank}<div className="mt-1 text-xs font-normal text-slate-400">{a.action_id}</div></td>
-                <td className="max-w-lg px-3 py-4"><div className="font-medium">{a.host_address}</div><div className="mt-1 break-words text-slate-300">{a.action}</div><div className="mt-1 text-xs text-slate-500">{a.action_source.replaceAll("_", " ")} · Reachability and exploitability unverified</div></td>
-                <td className="px-3 py-4">{a.finding_count}</td>
-                <td className="px-3 py-4">{a.highest_risk_score === null ? "Unscored" : `${fmt(a.highest_risk_score)}/100`}</td>
-                <td className="px-3 py-4 font-medium">{fmt(a.estimated_risk_reduction_points)}</td>
+                <td className="px-3 py-2 font-semibold text-red-300">#{a.priority_rank}<div className="mt-1 text-xs font-normal text-slate-400">{a.action_id}</div></td>
+                <td className="max-w-lg px-3 py-2"><div className="font-medium">{a.host_address}</div><div className="mt-1 line-clamp-2 break-words text-slate-300">{a.action}</div><div className="mt-1 text-xs text-slate-500">{a.action_source.replaceAll("_", " ")} · Reachability and exploitability unverified</div></td>
+                <td className="px-3 py-2">{a.finding_count}</td>
+                <td className="px-3 py-2">{a.highest_risk_score === null ? "Unscored" : `${fmt(a.highest_risk_score)}/100`}</td>
+                <td className="px-3 py-2 font-medium">{fmt(a.estimated_risk_reduction_points)}</td>
               </tr>
             ))}
           </tbody>

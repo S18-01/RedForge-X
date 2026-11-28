@@ -25,9 +25,9 @@ type Plan = {
   fixes: Fix[];
 };
 
-async function getPlan(): Promise<Plan | null> {
+async function getPlan(top: number): Promise<Plan | null> {
   try {
-    const response = await fetch(`${API_BASE}/api/fix-plan?top=10`, {
+    const response = await fetch(`${API_BASE}/api/fix-plan?top=${top}`, {
       cache: "no-store",
       headers: serverAuthHeaders(),
     });
@@ -38,13 +38,22 @@ async function getPlan(): Promise<Plan | null> {
   }
 }
 
-export default async function FixPlan() {
-  const plan = await getPlan();
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-slate-800 bg-slate-950 px-4 py-3">
+      <p className="text-xs text-slate-400">{label}</p>
+      <p className="mt-1 text-xl font-semibold">{value}</p>
+    </div>
+  );
+}
+
+export default async function FixPlan({ top = 10, compact = false }: { top?: number; compact?: boolean }) {
+  const plan = await getPlan(top);
 
   if (plan === null) {
     return (
-      <section className="mb-10 rounded-xl border border-amber-700 bg-amber-950 p-6 text-amber-200">
-        <h2 className="text-xl font-semibold">Fix these first</h2>
+      <section className="rounded-xl border border-amber-700 bg-amber-950 p-6 text-amber-200">
+        <h2 className="text-lg font-semibold">Fix plan unavailable</h2>
         <p className="mt-2 text-sm">
           The fix plan could not be loaded. Check that the API is running and that an API key is
           set for this dashboard if the API requires one.
@@ -55,74 +64,138 @@ export default async function FixPlan() {
 
   if (plan.fix_count === 0) {
     return (
-      <section className="mb-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h2 className="text-xl font-semibold">Fix these first</h2>
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <h2 className="text-lg font-semibold">Nothing to fix yet</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Nothing to fix yet. Upload a Trivy, Nuclei or Nessus report below and the plan appears here.
+          Upload a Trivy, Nuclei or Nessus report in the Findings section and the plan appears here.
         </p>
       </section>
     );
   }
 
+  const topShare = plan.fixes[0]?.share_of_total_risk ?? 0;
+  const maxShare = Math.max(...plan.fixes.map((f) => f.share_of_total_risk), 0.0001);
+
   return (
-    <section className="mb-10 rounded-xl border border-red-900 bg-slate-900 p-6">
-      <h2 className="text-xl font-semibold">Fix these first</h2>
-      <p className="mt-1 text-sm text-slate-400">
-        {plan.finding_count} findings grouped into {plan.fix_count} fixes. Ordered by risk removed
-        per hour of work. Showing the top {plan.shown}.
-      </p>
-
-      <FixTowers
-        fixes={plan.fixes.map((f) => ({
-          rank: f.rank,
-          title: f.title,
-          share: f.share_of_total_risk,
-          findings: f.finding_count,
-        }))}
-      />
-
-      <ol className="mt-6 space-y-4">
-        {plan.fixes.map((fix) => (
-          <li key={fix.rank} className="rounded-lg border border-slate-800 bg-slate-950 p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-semibold">
-                <span className="mr-3 text-red-400">#{fix.rank}</span>
-                {fix.title}
-              </h3>
-              <p className="text-sm text-slate-400">
-                about {fix.effort_hours} h of work · clears {(fix.share_of_total_risk * 100).toFixed(0)}% of
-                total risk · {fix.finding_count} finding{fix.finding_count === 1 ? "" : "s"}
-              </p>
-            </div>
-
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-300">
-              {fix.why.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-
-            <details className="mt-3 text-sm text-slate-300">
-              <summary className="cursor-pointer text-slate-400">How to fix and check it</summary>
-              <ol className="mt-2 list-decimal space-y-1 pl-5">
-                {fix.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              <p className="mt-2 text-slate-400">{fix.verify}</p>
-              {fix.cves.length > 0 && (
-                <p className="mt-2 text-xs text-slate-500">{fix.cves.join(", ")}</p>
-              )}
-            </details>
-          </li>
-        ))}
-      </ol>
-
-      {plan.intel_note && (
-        <p className={`mt-5 text-xs ${plan.intel_is_sample ? "text-amber-400" : "text-slate-500"}`}>
-          {plan.intel_note}
-        </p>
+    <section className="space-y-4">
+      {!compact && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat label="Findings analysed" value={plan.finding_count.toLocaleString()} />
+          <Stat label="Grouped into fixes" value={plan.fix_count.toLocaleString()} />
+          <Stat label="Top fix removes" value={`${(topShare * 100).toFixed(1)}% of risk`} />
+          <Stat
+            label="Top fix covers"
+            value={`${plan.fixes[0]?.finding_count ?? 0} findings`}
+          />
+        </div>
       )}
-      <p className="mt-2 text-xs text-slate-500">{plan.note}</p>
+
+      {!compact && (
+        <FixTowers
+          fixes={plan.fixes.map((f) => ({
+            rank: f.rank,
+            title: f.title,
+            share: f.share_of_total_risk,
+            findings: f.finding_count,
+          }))}
+        />
+      )}
+
+      <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div className="hidden grid-cols-[3rem_minmax(0,1fr)_11rem_6rem_6rem] gap-4 border-b border-slate-800 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 md:grid">
+          <span>Rank</span>
+          <span>Fix</span>
+          <span>Risk removed</span>
+          <span className="text-right">Effort</span>
+          <span className="text-right">Findings</span>
+        </div>
+
+        <ol className="divide-y divide-slate-800">
+          {plan.fixes.map((fix) => (
+            <li key={fix.rank}>
+              <details className="group">
+                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-2.5 hover:bg-slate-800/40 md:grid-cols-[3rem_minmax(0,1fr)_11rem_6rem_6rem]">
+                  <span className="grid h-8 w-8 place-items-center rounded-md bg-red-500/15 text-sm font-semibold text-red-300 ring-1 ring-red-500/30">
+                    {fix.rank}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium leading-snug text-slate-100">{fix.title}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      <span className="mr-2 rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                        {fix.kind}
+                      </span>
+                      {fix.where[0] ?? ""}
+                    </p>
+                  </div>
+                  <div className="col-span-2 flex items-center gap-3 md:col-span-1">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-red-500 to-amber-400"
+                        style={{ width: `${(fix.share_of_total_risk / maxShare) * 100}%` }}
+                      />
+                    </div>
+                    <span className="w-14 text-right text-sm tabular-nums text-slate-200">
+                      {(fix.share_of_total_risk * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <span className="hidden text-right text-sm tabular-nums text-slate-300 md:block">
+                    ~{fix.effort_hours} h
+                  </span>
+                  <span className="hidden text-right text-sm tabular-nums text-slate-300 md:block">
+                    {fix.finding_count}
+                  </span>
+                </summary>
+
+                <div className="grid gap-5 border-t border-slate-800 bg-slate-950/60 px-4 py-5 text-sm md:grid-cols-2 md:pl-[4.75rem]">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Why it ranks here
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-300">
+                      {fix.why.map((reason) => (
+                        <li key={reason}>{reason}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      How to fix it
+                    </p>
+                    <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-300">
+                      {fix.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    <p className="mt-3 text-slate-400">
+                      <span className="font-medium text-slate-300">Check it worked: </span>
+                      {fix.verify}
+                    </p>
+                  </div>
+                  {fix.cves.length > 0 && (
+                    <p className="text-xs text-slate-500 md:col-span-2">{fix.cves.join(", ")}</p>
+                  )}
+                </div>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {compact ? (
+        <p className="text-xs text-slate-500">
+          Showing the top {plan.shown} of {plan.fix_count.toLocaleString()} fixes. Open the Fix plan
+          section for the full list, the 3D view and the steps for each fix.
+        </p>
+      ) : (
+        <>
+          {plan.intel_note && (
+            <p className={`text-xs ${plan.intel_is_sample ? "text-amber-400" : "text-slate-500"}`}>
+              {plan.intel_note}
+            </p>
+          )}
+          <p className="text-xs text-slate-500">{plan.note}</p>
+        </>
+      )}
     </section>
   );
 }
