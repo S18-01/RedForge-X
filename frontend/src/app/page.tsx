@@ -1,4 +1,7 @@
+import AppShell, { type ShellTab } from "./AppShell";
 import FixPlan from "./FixPlan";
+import RiskCurve from "./RiskCurve";
+import ThreatAlerts, { type AlertData } from "./ThreatAlerts";
 import MissionControl from "./MissionControl";
 import EnterpriseWorkbench from "./EnterpriseWorkbench";
 import { connection } from "next/server";
@@ -20,7 +23,8 @@ import RemediationAnalytics, {
 import NetworkSecurityAnalytics, {
   type NetworkSimulationData,
 } from "./NetworkSecurityAnalytics";
-import { API_BASE } from "../lib/api";
+import { API_BASE, serverAuthHeaders } from "../lib/api";
+import type { MapFix } from "./FixMap3D";
 
 type AttackGraphResponse = {
   node_count: number;
@@ -98,6 +102,33 @@ async function getDemoSimulation(): Promise<SimulationResponse> {
   return response.json();
 }
 
+async function getMapFixes(): Promise<MapFix[]> {
+  try {
+    const response = await fetch(`${API_BASE}/api/fix-plan?top=12`, {
+      cache: "no-store",
+      headers: serverAuthHeaders(),
+    });
+    if (!response.ok) return [];
+    const plan = (await response.json()) as { fixes?: MapFix[] };
+    return plan.fixes ?? [];
+  } catch {
+    return [];
+  }
+}
+
+async function getAlerts(): Promise<AlertData | null> {
+  try {
+    const response = await fetch(`${API_BASE}/api/alerts?limit=50`, {
+      cache: "no-store",
+      headers: serverAuthHeaders(),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as AlertData;
+  } catch {
+    return null;
+  }
+}
+
 async function getDemoAttackGraph(): Promise<AttackGraphResponse> {
   const response = await fetch(
     `${API_BASE}/api/demo-attack-graph`,
@@ -118,7 +149,7 @@ async function getAttackGraph(): Promise<AttackGraphResponse> {
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch attack graph");
+    throw new Error(`Attack graph API returned ${response.status}`);
   }
 
   return response.json();
@@ -180,6 +211,7 @@ async function DashboardContent() {
     vulnerabilities: [],
   };
   let apiError = false;
+  let graphError: string | null = null;
   let hostData: HostIntelligenceResponse = {
     count: 0,
     hosts: [],
@@ -218,6 +250,7 @@ async function DashboardContent() {
   else apiError = true;
   if (hostResult.status === "fulfilled") hostData = hostResult.value;
   if (graphResult.status === "fulfilled") graphData = graphResult.value;
+  else graphError = graphResult.reason instanceof Error ? graphResult.reason.message : String(graphResult.reason);
   if (demoGraphResult.status === "fulfilled") demoGraphData = demoGraphResult.value;
   if (simResult.status === "fulfilled") simulationData = simResult.value;
 
@@ -250,201 +283,243 @@ async function DashboardContent() {
     console.error("Remediation simulation unavailable:", error);
   }
 
-  return (
-    <main className="min-h-screen bg-slate-950 p-6 text-white md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-10 border-b border-slate-800 pb-6">
-          <p className="mb-2 text-sm font-semibold tracking-widest text-red-400">
-            REDFORGE X
-          </p>
-          <h1 className="text-3xl font-bold md:text-4xl">
-            Security Intelligence Dashboard
-          </h1>
-          <p className="mt-3 text-slate-400">
-            Scan results, grouped into the fixes that matter most
-          </p>
-        </header>
+  const mapFixes = await getMapFixes();
+  const alertData = await getAlerts();
 
-        {apiError && (
-          <div className="mb-6 rounded-xl border border-amber-700 bg-amber-950 p-4 text-amber-200">
-            Backend unavailable. Start FastAPI on port 8000 to load live data.
-          </div>
-        )}
+  const severityRows = [
+    { label: "Critical", value: counts.critical, bar: "bg-red-500", text: "text-red-400" },
+    { label: "High", value: counts.high, bar: "bg-orange-500", text: "text-orange-400" },
+    { label: "Medium", value: counts.medium, bar: "bg-amber-500", text: "text-amber-300" },
+    { label: "Low", value: counts.low, bar: "bg-green-500", text: "text-green-400" },
+    { label: "Info", value: counts.informational, bar: "bg-blue-500", text: "text-blue-400" },
+  ];
+  const total = data.count || 1;
 
-        <FixPlan />
+  const overview = (
+    <>
+      <RiskCurve />
 
-        <section className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {[
-            ["Total Findings", data.count],
-            ["Critical", counts.critical],
-            ["High", counts.high],
-            ["Medium", counts.medium],
-            ["Low", counts.low],
-            ["Informational", counts.informational],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-            >
-              <p className="text-sm text-slate-400">{label}</p>
-              <p className="mt-3 text-3xl font-bold">{value}</p>
-            </div>
-          ))}
-        </section>
-
-        <section className="mb-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <h2 className="text-xl font-semibold">Severity Distribution</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Vulnerability breakdown by severity level
-          </p>
-
-          <div className="mt-6 space-y-5">
-            {[
-              { label: "Critical", value: counts.critical, color: "bg-red-500" },
-              { label: "High", value: counts.high, color: "bg-orange-500" },
-              { label: "Medium", value: counts.medium, color: "bg-amber-500" },
-              { label: "Low", value: counts.low, color: "bg-green-500" },
-              {
-                label: "Informational",
-                value: counts.informational,
-                color: "bg-blue-500",
-              },
-            ].map((item) => {
-              const percentage = data.count
-                ? (item.value / data.count) * 100
-                : 0;
-
-              return (
-                <div key={item.label}>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-slate-300">{item.label}</span>
-                    <span className="text-slate-400">
-                      {item.value} ({percentage.toFixed(0)}%)
-                    </span>
-                  </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className={`h-full rounded-full ${item.color}`}
-                      style={{ width: `${percentage}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="mb-5">
-            <h2 className="text-xl font-semibold">Host Intelligence</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Discovered assets, exposed services, and correlated vulnerabilities
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <p className="text-xs text-slate-400">Total findings</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums">{data.count.toLocaleString()}</p>
+        </div>
+        {severityRows.map((row) => (
+          <div key={row.label} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+            <p className="text-xs text-slate-400">{row.label}</p>
+            <p className={`mt-2 text-2xl font-semibold tabular-nums ${row.text}`}>
+              {row.value.toLocaleString()}
             </p>
           </div>
+        ))}
+      </section>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {hostData.hosts.map((host) => (
-              <div
-                key={host.address}
-                className="rounded-xl border border-slate-800 bg-slate-900 p-6"
-              >
-                <h3 className="text-lg font-semibold">{host.address}</h3>
-                <p className="mt-1 text-sm text-slate-400">
-                  {host.hostname || "Unknown hostname"}
-                </p>
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 className="text-sm font-semibold text-slate-200">Severity mix</h2>
+        <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-slate-800">
+          {severityRows.map((row) => (
+            <div
+              key={row.label}
+              className={row.bar}
+              style={{ width: `${(row.value / total) * 100}%` }}
+              title={`${row.label}: ${row.value}`}
+            />
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-400">
+          {severityRows.map((row) => (
+            <span key={row.label} className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${row.bar}`} />
+              {row.label} {row.value.toLocaleString()} ({((row.value / total) * 100).toFixed(0)}%)
+            </span>
+          ))}
+        </div>
+      </section>
 
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  <div>
-                    <p className="text-xs text-slate-400">Services</p>
-                    <p className="text-2xl font-bold">{host.service_count}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400">Findings</p>
-                    <p className="text-2xl font-bold">
-                      {host.vulnerability_count}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400">High</p>
-                    <p className="text-2xl font-bold text-orange-400">
-                      {host.high_count}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 border-t border-slate-800 pt-4">
-                  <p className="mb-3 text-sm font-semibold text-slate-300">
-                    Exposed Services
-                  </p>
-                  <div className="space-y-2">
-                    {host.services.map((service) => (
-                      <div
-                        key={`${service.protocol}-${service.port}`}
-                        className="flex justify-between rounded-lg bg-slate-800 p-3 text-sm"
-                      >
-                        <span>
-                          {service.name || "Unknown"} ({service.port}/
-                          {service.protocol})
-                        </span>
-                        <span className="text-slate-400">
-                          {service.product || "Unknown"} {service.version || ""}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {alertData && alertData.summary.active_threats > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-900/60 bg-red-950/30 px-5 py-4">
+          <p className="text-sm text-slate-200">
+            <span className="font-semibold text-red-300">
+              {alertData.summary.known_exploited} known-exploited
+            </span>{" "}
+            and {alertData.summary.active_threats - alertData.summary.known_exploited} other likely-to-be-exploited
+            threats match your findings.
+          </p>
+          <p className="text-xs text-slate-400">Details are in the Threat alerts section.</p>
         </section>
+      )}
 
-        <p className="mt-10 rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm text-slate-400">
-          The next three sections (mission control, attack graph and Monte Carlo) use <strong>built-in demo
-          data</strong>, not your scans, unless the selector says live.
-        </p>
-
-        <MissionControl graph={demoGraphData} />
-
-        <AttackGraphSelector
-          liveGraph={graphData}
-          demoGraph={demoGraphData}
-        />
-
-        {simulationData && (
-          <MonteCarloAnalytics data={simulationData} />
-        )}
-
-        {networkData && (
-          <NetworkSecurityAnalytics data={networkData} />
-        )}
-
-        {remediationData && (
-          <RemediationAnalytics data={remediationData} />
-        )}
-
-        <InteractiveRemediation />
-
-        <NetworkRemediationSection />
-
-        <InteractiveFirewallRemediation />
-
-
-
-
-        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6"><h2 className="mb-4 text-xl font-semibold">Real Vulnerability Findings</h2><div className="mb-6"><ScannerUpload /></div>
-            <CorrelatedFindingsTable /></section>
-        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <AttackSurfaceTriage />
-        </section>
-        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <RemediationIntelligence />
-        </section>
-        <EnterpriseWorkbench />
-        <footer className="mt-8 text-center text-xs text-slate-500">
-          RedForge X | open-source portfolio project, not a certified security product
-        </footer>
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Do these three first</h2>
+        <FixPlan top={3} compact />
       </div>
-    </main>
+    </>
+  );
+
+  const hosts = (
+    <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+      {hostData.hosts.length === 0 ? (
+        <p className="p-6 text-sm text-slate-400">No hosts imported yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Host</th>
+                <th className="px-4 py-3 text-right font-semibold">Services</th>
+                <th className="px-4 py-3 text-right font-semibold">Findings</th>
+                <th className="px-4 py-3 text-right font-semibold">Critical</th>
+                <th className="px-4 py-3 text-right font-semibold">High</th>
+                <th className="px-4 py-3 font-semibold">Exposed services</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {hostData.hosts.map((host) => (
+                <tr key={host.address} className="align-top hover:bg-slate-800/40">
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-slate-100">{host.address}</p>
+                    <p className="text-xs text-slate-500">{host.hostname || "Unknown hostname"}</p>
+                  </td>
+                  <td className="px-4 py-3 text-right tabular-nums">{host.service_count}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{host.vulnerability_count}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-red-400">{host.critical_count}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-orange-400">{host.high_count}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {host.services.map((service) => (
+                        <span
+                          key={`${service.protocol}-${service.port}`}
+                          className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300"
+                          title={`${service.product || "Unknown"} ${service.version || ""}`.trim()}
+                        >
+                          {service.name || "unknown"} {service.port}/{service.protocol}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+
+  const demoNotice = (
+    <p className="rounded-lg border border-amber-700/60 bg-amber-950/60 p-3 text-sm text-amber-200">
+      These views use <strong>built-in demo data</strong>, not your scans, unless a selector says
+      live.
+    </p>
+  );
+
+  const tabs: ShellTab[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      group: "Your scans",
+      description: "What was found, and the first five things to fix.",
+      node: overview,
+    },
+    {
+      id: "alerts",
+      label: alertData ? `Threat alerts (${alertData.summary.known_exploited} exploited)` : "Threat alerts",
+      group: "Your scans",
+      description: "Which of your findings are being exploited right now, and which fix removes each one.",
+      node: <ThreatAlerts data={alertData} />,
+    },
+    {
+      id: "fix-plan",
+      label: "Fix plan",
+      group: "Your scans",
+      description: "Findings grouped into fixes and ordered by risk removed per hour of work.",
+      node: <FixPlan top={15} />,
+    },
+    {
+      id: "findings",
+      label: "Findings",
+      group: "Your scans",
+      description: "Upload scanner reports and browse correlated findings.",
+      node: (
+        <section className="space-y-6 rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <ScannerUpload />
+          <CorrelatedFindingsTable />
+        </section>
+      ),
+    },
+    {
+      id: "hosts",
+      label: "Hosts",
+      group: "Your scans",
+      description: "Discovered assets, exposed services and finding counts.",
+      node: hosts,
+    },
+    {
+      id: "surface",
+      label: "Attack surface",
+      group: "Your scans",
+      description: "Triage of exposed services and remediation guidance.",
+      node: (
+        <>
+          <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <AttackSurfaceTriage />
+          </section>
+          <details className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-200">
+              Per-host remediation actions (advanced, click to expand)
+            </summary>
+            <div className="mt-4">
+              <RemediationIntelligence />
+            </div>
+          </details>
+        </>
+      ),
+    },
+    {
+      id: "paths",
+      label: "Attack paths",
+      group: "Your scans",
+      description: "See which fixes clear the most risk, or explore raw finding relationships.",
+      node: <AttackGraphSelector liveGraph={graphData} demoGraph={demoGraphData} liveError={graphError} fixes={mapFixes} />,
+    },
+    {
+      id: "simulations",
+      label: "Simulations",
+      group: "Demo and tools",
+      description: "Risk simulations and what-if remediation.",
+      node: (
+        <>
+          {demoNotice}
+          <MissionControl graph={demoGraphData} />
+          {simulationData && <MonteCarloAnalytics data={simulationData} />}
+          {networkData && <NetworkSecurityAnalytics data={networkData} />}
+          {remediationData && <RemediationAnalytics data={remediationData} />}
+          <InteractiveRemediation />
+          <NetworkRemediationSection />
+          <InteractiveFirewallRemediation />
+        </>
+      ),
+    },
+    {
+      id: "workbench",
+      label: "Workbench",
+      group: "Demo and tools",
+      description: "Enterprise analysis tools.",
+      node: <EnterpriseWorkbench />,
+    },
+  ];
+
+  return (
+    <AppShell
+      tabs={tabs}
+      banner={
+        apiError ? (
+          <div className="mb-6 rounded-xl border border-amber-700 bg-amber-950 p-4 text-sm text-amber-200">
+            Backend unavailable. Start the API to load live data.
+          </div>
+        ) : null
+      }
+    />
   );
 }
 

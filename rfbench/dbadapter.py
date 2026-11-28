@@ -98,6 +98,7 @@ def findings_from_rows(rows, cfg):
 
 def plan_from_rows(rows, cfg, top=10):
     """Rank fixes for the given rows. Returns a JSON-ready dict."""
+    from .remediate import classify
     from .startup import NOTE, build_fixes
 
     findings = findings_from_rows(rows, cfg)
@@ -119,6 +120,8 @@ def plan_from_rows(rows, cfg, top=10):
             "why": i.why,
             "steps": i.steps,
             "verify": i.verify,
+            "automation": {**{k: v for k, v in classify(i).items() if k != "image"},
+                           "command": f'python scripts/auto_fix.py --apply --fix "{i.id}"'},
         })
     return {
         "finding_count": len(findings),

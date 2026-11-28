@@ -15,19 +15,19 @@ type SceneProps = {
 function Towers({ fixes, hovered, onHover }: SceneProps) {
   const group = useRef<Group>(null);
   const maxShare = Math.max(...fixes.map((f) => f.share), 0.0001);
-  const spacing = 1.15;
+  const spacing = 1.0;
   const offset = ((fixes.length - 1) * spacing) / 2;
 
   useFrame(({ clock }) => {
     if (group.current) {
-      group.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.35) * 0.45;
+      group.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.35) * 0.12;
     }
   });
 
   return (
     <group ref={group}>
       {fixes.map((fix, i) => {
-        const height = 0.3 + (3.6 * fix.share) / maxShare;
+        const height = 0.3 + (3.0 * fix.share) / maxShare;
         const hue = 2 + (i / Math.max(fixes.length - 1, 1)) * 38;
         const active = hovered === fix.rank;
         return (
@@ -40,7 +40,7 @@ function Towers({ fixes, hovered, onHover }: SceneProps) {
             }}
             onPointerOut={() => onHover(null)}
           >
-            <boxGeometry args={[0.8, height, 0.8]} />
+            <boxGeometry args={[0.7, height, 0.7]} />
             <meshStandardMaterial
               color={`hsl(${hue}, 85%, ${active ? 68 : 52}%)`}
               emissive={`hsl(${hue}, 90%, 35%)`}
@@ -52,17 +52,17 @@ function Towers({ fixes, hovered, onHover }: SceneProps) {
         );
       })}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-        <planeGeometry args={[14, 6]} />
+        <planeGeometry args={[fixes.length * spacing + 4, 5]} />
         <meshStandardMaterial color="#0b1120" metalness={0.6} roughness={0.5} />
       </mesh>
-      <gridHelper args={[14, 14, "#26344c", "#1a2740"]} position={[0, 0, 0]} />
+      <gridHelper args={[fixes.length * spacing + 4, fixes.length + 4, "#26344c", "#1a2740"]} position={[0, 0, 0]} />
     </group>
   );
 }
 
 export default function FixTowersScene(props: SceneProps) {
   return (
-    <Canvas camera={{ position: [0, 4.2, 9], fov: 42 }} dpr={[1, 2]}>
+    <Canvas camera={{ position: [0, 4.5, 12], fov: 38 }} dpr={[1, 2]}>
       <color attach="background" args={["#0b1120"]} />
       <ambientLight intensity={0.7} />
       <directionalLight position={[5, 8, 6]} intensity={1.4} />

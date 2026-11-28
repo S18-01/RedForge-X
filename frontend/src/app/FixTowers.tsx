@@ -14,8 +14,8 @@ export default function FixTowers({ fixes }: { fixes: TowerFix[] }) {
   const active = fixes.find((f) => f.rank === hovered);
 
   return (
-    <div className="mt-6 overflow-hidden rounded-lg border border-slate-800">
-      <div className="h-72 w-full" aria-hidden="true">
+    <div className="mt-2 overflow-hidden rounded-lg border border-slate-800">
+      <div className="h-56 w-full" aria-hidden="true">
         <Scene fixes={fixes} hovered={hovered} onHover={setHovered} />
       </div>
       <p className="border-t border-slate-800 bg-slate-950 px-4 py-2 text-xs text-slate-400">
