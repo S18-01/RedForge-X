@@ -36,3 +36,8 @@ diag_*.py
 *.backup
 plan.json
 vulns.json
+
+kev.csv
+epss.csv
+epss.csv.gz
+intel.csv
