@@ -1,4 +1,4 @@
-from redforge.attack_rules import match_attack_rules
+from redforge.attack_rules import load_attack_rules, match_attack_rules
 from pydantic import BaseModel, Field
 
 
@@ -100,10 +100,13 @@ def build_attack_graph(hosts, services, vulnerabilities) -> AttackGraph:
                 )
             )
 
+    rules = load_attack_rules()  # parse the YAML once, not once per finding
+
     for vulnerability in vulnerabilities:
         matches = match_attack_rules(
             vulnerability.title,
             vulnerability.description or "",
+            rules,
         )
 
         for match in matches:
