@@ -1,4 +1,5 @@
 import { API_BASE, serverAuthHeaders } from "../lib/api";
+import FixTowers from "./FixTowers";
 
 type Fix = {
   rank: number;
@@ -70,6 +71,15 @@ export default async function FixPlan() {
         {plan.finding_count} findings grouped into {plan.fix_count} fixes. Ordered by risk removed
         per hour of work. Showing the top {plan.shown}.
       </p>
+
+      <FixTowers
+        fixes={plan.fixes.map((f) => ({
+          rank: f.rank,
+          title: f.title,
+          share: f.share_of_total_risk,
+          findings: f.finding_count,
+        }))}
+      />
 
       <ol className="mt-6 space-y-4">
         {plan.fixes.map((fix) => (
