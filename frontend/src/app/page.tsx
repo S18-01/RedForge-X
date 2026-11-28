@@ -204,8 +204,15 @@ async function getVulnerabilities(): Promise<VulnerabilityResponse> {
   return response.json();
 }
 
-async function DashboardContent() {
+const TAB_IDS = ["overview", "alerts", "fix-plan", "findings", "hosts", "surface", "paths", "simulations", "workbench"];
+type TabSearchParams = Promise<{ tab?: string | string[] }>;
+
+// Only the open tab is fetched and rendered, so the page opens fast and a slow endpoint cannot hold up the others.
+async function DashboardContent({ searchParams }: { searchParams: TabSearchParams }) {
   await connection();
+  const params = await searchParams;
+  const requested = Array.isArray(params.tab) ? params.tab[0] : params.tab;
+  const active = requested && TAB_IDS.includes(requested) ? requested : "overview";
   let data: VulnerabilityResponse = {
     count: 0,
     vulnerabilities: [],
@@ -239,11 +246,11 @@ async function DashboardContent() {
   // One failing endpoint must not blank the whole page: load each independently.
   const [vulnResult, hostResult, graphResult, demoGraphResult, simResult] =
     await Promise.allSettled([
-      getVulnerabilities(),
-      getHostIntelligence(),
-      getAttackGraph(),
-      getDemoAttackGraph(),
-      getDemoSimulation(),
+      active === "overview" ? getVulnerabilities() : Promise.resolve(data),
+      active === "hosts" ? getHostIntelligence() : Promise.resolve(hostData),
+      active === "paths" ? getAttackGraph() : Promise.resolve(graphData),
+      active === "paths" || active === "simulations" ? getDemoAttackGraph() : Promise.resolve(demoGraphData),
+      active === "simulations" ? getDemoSimulation() : Promise.resolve<SimulationResponse | null>(null),
     ]);
 
   if (vulnResult.status === "fulfilled") data = vulnResult.value;
@@ -270,20 +277,20 @@ async function DashboardContent() {
   }
 
 
-  try {
-    networkData = await getNetworkSimulation();
-  } catch (error) {
-    console.error("Network simulation unavailable:", error);
+  if (active === "simulations") {
+    try {
+      networkData = await getNetworkSimulation();
+    } catch (error) {
+      console.error("Network simulation unavailable:", error);
+    }
+    try {
+      remediationData = await getRemediationSimulation();
+    } catch (error) {
+      console.error("Remediation simulation unavailable:", error);
+    }
   }
 
-
-  try {
-    remediationData = await getRemediationSimulation();
-  } catch (error) {
-    console.error("Remediation simulation unavailable:", error);
-  }
-
-  const mapFixes = await getMapFixes();
+  const mapFixes = active === "paths" ? await getMapFixes() : [];
   const alertData = await getAlerts();
 
   const severityRows = [
@@ -511,7 +518,8 @@ async function DashboardContent() {
 
   return (
     <AppShell
-      tabs={tabs}
+      tabs={tabs.map((tab) => (tab.id === active ? tab : { ...tab, node: null }))}
+      activeId={active}
       banner={
         apiError ? (
           <div className="mb-6 rounded-xl border border-amber-700 bg-amber-950 p-4 text-sm text-amber-200">
@@ -561,14 +569,14 @@ async function NetworkRemediationSection() {
   return data === null ? null : <NetworkRemediationImpact data={data} />;
 }
 
-export default function Home() {
+export default function Home({ searchParams }: { searchParams: TabSearchParams }) {
   return (
     <Suspense fallback={
       <main className="min-h-screen bg-slate-950 p-10 text-white">
         Loading RedForge X Security Dashboard...
       </main>
     }>
-      <DashboardContent />
+      <DashboardContent searchParams={searchParams} />
     </Suspense>
   );
 }

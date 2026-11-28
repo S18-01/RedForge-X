@@ -7,6 +7,7 @@ COPY redforge ./redforge
 COPY rfbench ./rfbench
 COPY rules ./rules
 COPY data ./data
+COPY scripts ./scripts
 COPY migrations ./migrations
 COPY alembic.ini ./
 EXPOSE 8000
