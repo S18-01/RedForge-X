@@ -77,7 +77,15 @@ def main():
     ap.add_argument("--skip-download", action="store_true", help="use the intel file as it is")
     ap.add_argument("--dry-run", action="store_true", help="print the message; do not send or save anything")
     ap.add_argument("--baseline", action="store_true", help="save today's state without notifying")
+    ap.add_argument("--test-webhook", action="store_true", help="send one test message to the webhook and stop")
     args = ap.parse_args()
+
+    if args.test_webhook:
+        url = os.environ.get(args.webhook_env, "")
+        if not url:
+            sys.exit(f"no webhook set in ${args.webhook_env}")
+        print(f"webhook responded {post_webhook(url, 'RedForge X test: daily threat alerts are connected.')}")
+        return
 
     intel_path = Path(args.intel)
     state_path = Path(args.state)
