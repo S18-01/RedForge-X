@@ -36,6 +36,8 @@ Screenshots (save yours with `node frontend/scripts/capture-screenshots.mjs`):
 | **Fix plan** | **3D fix map** |
 | ![Fix plan](docs/images/fix-plan.png) | ![Fix map](docs/images/fix-map-3d.png) |
 
+The full walk-through with the measured numbers is in [docs/DEMO.md](docs/DEMO.md).
+
 ## Auto-fix: safe by design
 
 ```powershell
