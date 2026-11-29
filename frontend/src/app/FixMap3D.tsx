@@ -213,6 +213,10 @@ export default function FixMap3D({ fixes }: { fixes: MapFix[] }) {
     sprite.padding = 1.2;
     sprite.borderRadius = 2;
     sprite.position.set(0, radius + (node.kind === "cve" ? 3 : 6), 0);
+    // Draw labels in front of the spheres so a label is never hidden behind another fix.
+    sprite.material.depthTest = false;
+    sprite.material.depthWrite = false;
+    sprite.renderOrder = 10;
     return sprite;
   }
 

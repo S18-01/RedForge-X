@@ -297,7 +297,7 @@ async function DashboardContent({ searchParams }: { searchParams: TabSearchParam
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-          <p className="text-xs text-slate-400">Total findings</p>
+          <p className="text-xs text-slate-400">Findings imported</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums">{data.count.toLocaleString()}</p>
         </div>
         {severityRows.map((row) => (
