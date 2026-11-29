@@ -176,24 +176,14 @@ type HostIntelligenceResponse = {
   hosts: HostIntelligence[];
 };
 
-type Vulnerability = {
-  finding_id: string;
-  host_address: string;
-  port: number;
-  title: string;
-  severity: string;
-  cvss_score: number | null;
-  cves: string[];
-};
-
 type VulnerabilityResponse = {
   count: number;
-  vulnerabilities: Vulnerability[];
+  severity_counts: Record<string, number>;
 };
 
 async function getVulnerabilities(): Promise<VulnerabilityResponse> {
   const response = await fetch(
-    `${API_BASE}/api/vulnerabilities`,
+    `${API_BASE}/api/vulnerabilities/summary`,
     { cache: "no-store" }
   );
 
@@ -215,7 +205,7 @@ async function DashboardContent({ searchParams }: { searchParams: TabSearchParam
   const active = requested && TAB_IDS.includes(requested) ? requested : "overview";
   let data: VulnerabilityResponse = {
     count: 0,
-    vulnerabilities: [],
+    severity_counts: {},
   };
   let apiError = false;
   let graphError: string | null = null;
@@ -269,10 +259,9 @@ async function DashboardContent({ searchParams }: { searchParams: TabSearchParam
     informational: 0,
   };
 
-  for (const item of data.vulnerabilities) {
-    const severity = item.severity.toLowerCase();
+  for (const [severity, n] of Object.entries(data.severity_counts)) {
     if (severity in counts) {
-      counts[severity as keyof typeof counts]++;
+      counts[severity as keyof typeof counts] += n;
     }
   }
 

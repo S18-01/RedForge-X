@@ -7,6 +7,7 @@ Rows are plain dicts so this module needs neither SQLAlchemy nor a database to b
 from __future__ import annotations
 
 import re
+import threading
 
 from .ingest import combine_confidence, finding_id
 from .models import Finding
@@ -96,13 +97,38 @@ def findings_from_rows(rows, cfg):
     return list(merged.values())
 
 
+_ENGINE_CACHE = {"key": None, "cfg": None, "value": None}
+_ENGINE_LOCK = threading.Lock()
+
+
+def _rows_key(rows):
+    return tuple((r.get("finding_id"), r.get("plugin_id"), r.get("severity"), r.get("cvss_score"),
+                  tuple(r.get("cves") or ()), r.get("host_address"), r.get("port"), hash(r.get("evidence") or ""))
+                 for r in rows)
+
+
+def engine_from_rows(rows, cfg):
+    """(findings, fixes) for these rows. The result is reused while the rows and settings are unchanged, so one
+    dashboard page that asks for the plan and the alerts does the heavy work once, not several times."""
+    from .startup import build_fixes
+
+    key = _rows_key(rows)
+    with _ENGINE_LOCK:
+        if _ENGINE_CACHE["key"] == key and _ENGINE_CACHE["cfg"] is cfg:
+            return _ENGINE_CACHE["value"]
+    findings = findings_from_rows(rows, cfg)
+    value = (findings, build_fixes(findings, cfg))
+    with _ENGINE_LOCK:
+        _ENGINE_CACHE.update(key=key, cfg=cfg, value=value)
+    return value
+
+
 def plan_from_rows(rows, cfg, top=10):
     """Rank fixes for the given rows. Returns a JSON-ready dict."""
     from .remediate import classify
-    from .startup import NOTE, build_fixes
+    from .startup import NOTE
 
-    findings = findings_from_rows(rows, cfg)
-    items = build_fixes(findings, cfg)
+    findings, items = engine_from_rows(rows, cfg)
     total = sum(i.score for i in items) or 1.0
     out = []
     for rank, i in enumerate(items[:top], 1):
