@@ -58,6 +58,8 @@ def classify(item) -> dict:
     if not pkgs:
         return _guided("No package details were found for this fix.")
     names = set(pkgs)
+    if any(f.evidence and "language package" in f.evidence[0]["detail"] for f in item.findings):
+        return _guided("This is an app dependency (npm, pip, etc.), not an OS package. Update it in your project and rebuild the image.", names)
     if any(not PKG_RE.match(n) for n in names):
         return _guided("A package name looks unusual, so it is not applied automatically.", names)
     if any(fixed is None for _, fixed in pkgs.values()) or "no fix yet" in item.title or item.title.startswith("No fix"):

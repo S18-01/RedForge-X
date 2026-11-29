@@ -48,6 +48,8 @@ def _raw(row, clf):
         title = f"{cve} in {pkg} {inst}".strip()
         tag = clf.tag_for(row.get("title") or title, cves) or "untagged"
         detail = f"{pkg} {inst}; " + (f"fixed in {fixed}" if fixed else "no fix released yet")
+        if "Kind: lang;" in (row.get("evidence") or ""):
+            detail += "; language package"
         return (f"artifact:{target}", None, tag, title, "trivy", "trivy", cves, cvss, pkg, inst, detail[:200])
     if sev in SKIP_SEV:
         return None
