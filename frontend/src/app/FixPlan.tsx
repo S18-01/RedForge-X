@@ -13,6 +13,7 @@ type Fix = {
   why: string[];
   steps: string[];
   verify: string;
+  automation?: { mode: "auto" | "guided"; reason: string; command: string };
 };
 
 type Plan = {
@@ -80,7 +81,7 @@ export default async function FixPlan({ top = 10, compact = false }: { top?: num
     <section className="space-y-4">
       {!compact && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="Findings analysed" value={plan.finding_count.toLocaleString()} />
+          <Stat label="Unique findings (duplicates merged)" value={plan.finding_count.toLocaleString()} />
           <Stat label="Grouped into fixes" value={plan.fix_count.toLocaleString()} />
           <Stat label="Top fix removes" value={`${(topShare * 100).toFixed(1)}% of risk`} />
           <Stat
@@ -125,6 +126,17 @@ export default async function FixPlan({ top = 10, compact = false }: { top?: num
                         {fix.kind}
                       </span>
                       {fix.where[0] ?? ""}
+                      {fix.automation && (
+                        <span
+                          className={`ml-2 rounded px-1.5 py-0.5 ring-1 ${
+                            fix.automation.mode === "auto"
+                              ? "bg-green-500/10 text-green-300 ring-green-500/40"
+                              : "bg-amber-500/10 text-amber-200 ring-amber-500/40"
+                          }`}
+                        >
+                          {fix.automation.mode === "auto" ? "Can auto-fix" : "Needs a person"}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="col-span-2 flex items-center gap-3 md:col-span-1">
@@ -171,6 +183,25 @@ export default async function FixPlan({ top = 10, compact = false }: { top?: num
                       {fix.verify}
                     </p>
                   </div>
+                  {fix.automation && (
+                    <div className="rounded-lg border border-slate-800 bg-slate-900 p-3 md:col-span-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {fix.automation.mode === "auto" ? "Automatic fix" : "Why this needs a person"}
+                      </p>
+                      <p className="mt-1 text-slate-300">{fix.automation.reason}</p>
+                      {fix.automation.mode === "auto" && (
+                        <>
+                          <p className="mt-2 text-xs text-slate-400">
+                            Run this on a machine with Docker. It builds a patched copy of the image and rescans it.
+                            Nothing is deployed until you do it.
+                          </p>
+                          <code className="mt-1 block break-all rounded bg-slate-950 px-2 py-1.5 text-xs text-green-300">
+                            {fix.automation.command}
+                          </code>
+                        </>
+                      )}
+                    </div>
+                  )}
                   {fix.cves.length > 0 && (
                     <p className="text-xs text-slate-500 md:col-span-2">{fix.cves.join(", ")}</p>
                   )}
