@@ -112,7 +112,8 @@ def normalize_trivy(finding: "TrivyFinding") -> NormalizedFinding:
     ).hexdigest()
 
     evidence = (
-        f"Target: {finding.target}; "
+        ("Kind: lang; " if finding.lang else "")
+        + f"Target: {finding.target}; "
         f"Package: {finding.package_name}; "
         f"Installed: {finding.installed_version}; "
         f"Fixed: {finding.fixed_version or 'Not available'}"

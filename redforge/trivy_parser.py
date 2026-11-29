@@ -24,6 +24,7 @@ class TrivyFinding(BaseModel):
     title: str
     description: str = ""
     package_type: str = ""
+    lang: bool = False
     cvss_score: float | None = Field(default=None, ge=0, le=10)
 
 
@@ -43,6 +44,7 @@ def parse_trivy(path: str | Path) -> tuple[list[TrivyFinding], str]:
     if not isinstance(results, list):
         raise ValueError("Trivy report must contain a Results array")
 
+    artifact = str(report.get("ArtifactName") or "").strip()
     findings = []
 
     for result_index, result in enumerate(results, 1):
@@ -52,6 +54,11 @@ def parse_trivy(path: str | Path) -> tuple[list[TrivyFinding], str]:
         target = result.get("Target")
         if not isinstance(target, str) or not target.strip():
             raise ValueError(f"Missing target in result {result_index}")
+
+        # Language-package results use a label like "Node.js" as Target; name them after the scanned image.
+        is_lang = result.get("Class") == "lang-pkgs"
+        if artifact and is_lang:
+            target = artifact
 
         vulnerabilities = result.get("Vulnerabilities") or []
         if not isinstance(vulnerabilities, list):
@@ -91,6 +98,7 @@ def parse_trivy(path: str | Path) -> tuple[list[TrivyFinding], str]:
                     title=str(item.get("Title") or vulnerability_id),
                     description=str(item.get("Description") or ""),
                     package_type=str(result.get("Type") or ""),
+                    lang=is_lang,
                 )
             )
 
