@@ -24,6 +24,7 @@ class TrivyFinding(BaseModel):
     title: str
     description: str = ""
     package_type: str = ""
+    lang: bool = False
     cvss_score: float | None = Field(default=None, ge=0, le=10)
 
 
@@ -55,7 +56,8 @@ def parse_trivy(path: str | Path) -> tuple[list[TrivyFinding], str]:
             raise ValueError(f"Missing target in result {result_index}")
 
         # Language-package results use a label like "Node.js" as Target; name them after the scanned image.
-        if artifact and result.get("Class") == "lang-pkgs":
+        is_lang = result.get("Class") == "lang-pkgs"
+        if artifact and is_lang:
             target = artifact
 
         vulnerabilities = result.get("Vulnerabilities") or []
@@ -96,6 +98,7 @@ def parse_trivy(path: str | Path) -> tuple[list[TrivyFinding], str]:
                     title=str(item.get("Title") or vulnerability_id),
                     description=str(item.get("Description") or ""),
                     package_type=str(result.get("Type") or ""),
+                    lang=is_lang,
                 )
             )
 
