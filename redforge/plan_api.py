@@ -2,6 +2,7 @@
 import os
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
 from redforge.database import get_db
@@ -63,3 +64,20 @@ def threat_alerts(request: Request, limit: int = Query(50, ge=1, le=200), db: Se
         "intel_note": _intel_note(),
         "intel_is_sample": not os.environ.get("REDFORGE_INTEL"),
     }
+
+
+@router.get("/fix-plan/export")
+def fix_plan_export(request: Request, format: str = Query("csv", pattern="^(csv|jira)$"),
+                    top: int = Query(20, ge=1, le=50), project: str = Query("SEC", pattern="^[A-Z][A-Z0-9_]{1,9}$"),
+                    db: Session = Depends(get_db)):
+    """The top fixes as a CSV (any tracker) or as Jira-style issue payloads. It only builds text; it contacts nothing."""
+    authenticate(request, "viewer")
+    from rfbench.dbadapter import plan_from_rows
+    from rfbench.tickets import to_csv, to_jira
+
+    rows = [_row(v) for v in db.query(VulnerabilityRecord).all()]
+    plan = plan_from_rows(rows, _config(), top=top)
+    if format == "jira":
+        return {"project": project, "issues": to_jira(plan, project)}
+    return PlainTextResponse(to_csv(plan), media_type="text/csv",
+                             headers={"Content-Disposition": "attachment; filename=redforge-fixes.csv"})
