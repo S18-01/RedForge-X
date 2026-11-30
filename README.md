@@ -38,6 +38,12 @@ Screenshots (save yours with `node frontend/scripts/capture-screenshots.mjs`):
 
 The full walk-through with the measured numbers is in [docs/DEMO.md](docs/DEMO.md).
 
+More:
+- **What changed since the last scan:** `GET /api/trends` compares the newest scan of a host or image with the one before it (new, fixed, unchanged).
+- **Tickets:** `GET /api/fix-plan/export?format=csv` (any tracker) or `format=jira` (issue payloads; nothing is sent anywhere).
+- **Access control:** API keys with viewer, analyst and admin roles. See [docs/ACCESS.md](docs/ACCESS.md).
+- **Scale check:** `python scripts/scale_test.py` times the engine on synthetic data (50,000 findings in about 1.6 s).
+
 ## Auto-fix: safe by design
 
 ```powershell

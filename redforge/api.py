@@ -449,6 +449,10 @@ from redforge.plan_api import router as plan_router
 
 app.include_router(plan_router)
 
+from redforge.trends_api import router as trends_router
+
+app.include_router(trends_router)
+
 from redforge.correlated_api import router as correlated_router
 app.include_router(correlated_router)
 
