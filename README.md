@@ -16,7 +16,7 @@ You need Docker. Nothing else.
 docker compose -f compose.demo.yaml up --build
 ```
 
-Open <http://127.0.0.1:13000>. The demo loads small bundled sample scans into its own throw-away database. Stop and wipe it with `docker compose -f compose.demo.yaml down -v`.
+When it has started, open `http://127.0.0.1:13000` in your browser. This address points to your own computer, so it only works after you run the command above, and it can't be opened from GitHub. The demo loads small bundled sample scans into its own throw-away database. Stop and wipe it with `docker compose -f compose.demo.yaml down -v`.
 
 ## What it does
 
