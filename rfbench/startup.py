@@ -158,10 +158,15 @@ def build_fixes(findings, cfg, catalog=None):
 def _merge_same_cve(items):
     """A package flagged in an image and the same CVE confirmed live on a host are one problem, not two: keep one fix."""
     pk = [i for i in items if i.kind == "package upgrade"]
+    first_with = {}  # CVE -> position of the first package fix that lists it (a lookup instead of scanning every fix)
+    for pos, p in enumerate(pk):
+        for c in p.cves:
+            first_with.setdefault(c, pos)
     out = []
     for it in items:
         if it.kind != "package upgrade":
-            host = next((p for p in pk if set(p.cves) & set(it.cves)), None)
+            hits = [first_with[c] for c in it.cves if c in first_with]
+            host = pk[min(hits)] if hits else None
             if host:
                 host.where = host.where + [f"live: {w}" for w in it.where]
                 host.findings = host.findings + it.findings
