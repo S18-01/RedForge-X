@@ -63,6 +63,8 @@ def load_rows():
 def post_webhook(url, text):
     if not url.startswith("https://"):
         raise ValueError("Webhook must be an https URL")
+    if len(text) > 1900:  # Discord rejects messages over 2,000 characters
+        text = text[:1850].rstrip() + "\n...(shortened) Open the dashboard for the full list."
     body = json.dumps({"text": text, "content": text}).encode("utf-8")  # Slack/Teams use text, Discord uses content
     request = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 (https enforced above)
