@@ -23,3 +23,11 @@ def test_long_message_is_shortened_for_discord():
 
 def test_short_message_is_unchanged():
     assert sent_body("hello")["content"] == "hello"
+
+
+def test_user_agent_is_not_the_python_default():
+    with mock.patch.object(daily.urllib.request, "urlopen") as op:
+        op.return_value.__enter__.return_value.status = 204
+        daily.post_webhook("https://example.invalid/hook", "hi")
+        req = op.call_args[0][0]
+        assert req.get_header("User-agent", "").startswith("RedForgeX")

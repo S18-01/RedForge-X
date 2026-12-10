@@ -66,7 +66,8 @@ def post_webhook(url, text):
     if len(text) > 1900:  # Discord rejects messages over 2,000 characters
         text = text[:1850].rstrip() + "\n...(shortened) Open the dashboard for the full list."
     body = json.dumps({"text": text, "content": text}).encode("utf-8")  # Slack/Teams use text, Discord uses content
-    request = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    request = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "RedForgeX-alerts/1.0"},
+                                     method="POST")  # Discord blocks the default Python-urllib agent with 403
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 (https enforced above)
         return response.status
 
