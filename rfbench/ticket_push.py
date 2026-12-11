@@ -28,7 +28,7 @@ def _post(url: str, headers: dict, payload: dict, allow_http_local: bool = False
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": UA, **headers})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 (https enforced above)
+        with urllib.request.urlopen(req, timeout=30) as r:  # nosec B310  # noqa: S310 (https enforced above)
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:  # never include request headers (they hold the token)
         raise RuntimeError(f"{url.split('?')[0]} answered HTTP {e.code}: {e.read()[:200].decode('utf-8', 'replace')}") from None
