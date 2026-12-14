@@ -14,8 +14,8 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    # create tables, load the bundled SAMPLE scans in the background (skipped if already loaded), then serve
-    dockerCommand: sh -c "alembic upgrade head && (API_URL=http://127.0.0.1:$PORT python scripts/seed_demo.py &) && uvicorn redforge.api:app --host 0.0.0.0 --port $PORT"
+    # creates tables, loads the bundled SAMPLE scans in the background, then serves (see the script)
+    dockerCommand: sh scripts/render_start.sh
     envVars:
       - key: POSTGRES_PASSWORD
         fromDatabase: {name: redforge-db, property: password}
