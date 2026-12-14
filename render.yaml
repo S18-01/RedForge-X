@@ -1,0 +1,39 @@
+# Public, read-only demo on Render: database + API + dashboard from one blueprint.
+# Steps are in docs/DEPLOY.md. If a service name is taken, change it here AND in the two URLs below.
+databases:
+  - name: redforge-db
+    plan: free
+    databaseName: redforge
+    user: redforge
+
+services:
+  - type: web
+    name: redforge-x-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # create tables, load the bundled SAMPLE scans in the background (skipped if already loaded), then serve
+    dockerCommand: sh -c "alembic upgrade head && (API_URL=http://127.0.0.1:$PORT python scripts/seed_demo.py &) && uvicorn redforge.api:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: POSTGRES_PASSWORD
+        fromDatabase: {name: redforge-db, property: password}
+      - key: REDFORGE_DB_HOST
+        fromDatabase: {name: redforge-db, property: host}
+      - key: REDFORGE_DB_PORT
+        fromDatabase: {name: redforge-db, property: port}
+      - key: REDFORGE_READ_ONLY   # blocks uploads and any other change from outside
+        value: "1"
+      - key: REDFORGE_CORS_ORIGINS
+        value: https://redforge-x-web.onrender.com
+
+  - type: web
+    name: redforge-x-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: NEXT_PUBLIC_REDFORGE_API_URL
+        value: https://redforge-x-api.onrender.com

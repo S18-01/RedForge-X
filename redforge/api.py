@@ -1,4 +1,7 @@
+import os
+
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi import Depends, FastAPI, HTTPException, Request
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
@@ -17,12 +20,26 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3002",
         "http://127.0.0.1:3002",
+        # extra website addresses, e.g. a hosted dashboard: REDFORGE_CORS_ORIGINS="https://a.example,https://b.example"
+        *[o.strip() for o in os.environ.get("REDFORGE_CORS_ORIGINS", "").split(",") if o.strip()],
     ],
     allow_credentials=False,
     allow_methods=["GET"],
     allow_headers=["*"],
 )
 
+
+
+@app.middleware("http")
+async def read_only_guard(request: Request, call_next):
+    """Public demo mode (REDFORGE_READ_ONLY=1): only reads are allowed from outside the server itself.
+
+    The server's own start-up script may still load the sample scans from 127.0.0.1."""
+    if os.environ.get("REDFORGE_READ_ONLY") == "1" and request.method not in ("GET", "HEAD", "OPTIONS"):
+        host = request.client.host if request.client else ""
+        if host not in ("127.0.0.1", "::1"):
+            return JSONResponse({"detail": "This public demo is read-only."}, status_code=403)
+    return await call_next(request)
 
 
 @app.get("/health")
