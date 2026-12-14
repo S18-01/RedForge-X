@@ -2,6 +2,8 @@
 
 **Scanner output in, a short "fix these first" list out, with alerts for threats that are being exploited and safe, verified auto-fixes.**
 
+**Live demo (read-only, small sample data):** https://redforge-x-web.onrender.com/?tab=overview. It sleeps when idle, so the first load can take about a minute. Overview of the project: https://s18-01.github.io/RedForge-X/
+
 Most scanners hand you thousands of findings. RedForge X turns them into the few things worth doing today, says why in plain English, warns you when a finding is on CISA's known-exploited list, and can apply the safe fixes for you.
 
 ```
