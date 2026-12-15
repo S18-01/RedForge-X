@@ -97,6 +97,13 @@ main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 .hero-3d .hint{position:absolute;right:14px;bottom:12px;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);opacity:.6}
 @media (max-width:900px){.hero.has3d{grid-template-columns:1fr;grid-template-areas:"copy" "scene" "stats"}.hero-3d{height:320px}.hero.has3d .glow{left:50%}.hero-3d .hint{display:none}}
 .hero.has3d h1{font-size:clamp(42px,5.4vw,80px);overflow-wrap:anywhere}
+.scene3d{cursor:grab;touch-action:pan-y}
+.scene3d.drag{cursor:grabbing}
+.s3-ctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:2;opacity:.55;transition:opacity .2s}.s3-ctl:hover,.s3-ctl:focus-within{opacity:1}
+.s3-ctl button{width:24px;height:24px;border-radius:6px;font-size:13px!important;border:1px solid var(--line2);background:var(--topbg);color:var(--ink);font:700 15px var(--sans);cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.s3-ctl button:hover{border-color:var(--accent);color:var(--accent)}
+.s3-hint{display:none}
+@media (max-width:520px){.s3-hint{display:none}}
 .lab-lead{margin:0 0 16px;color:var(--dim);font-size:15px;line-height:1.6}
 .lab-lead b{color:var(--ink)}
 .sev{flex:none;padding:2px 8px;border-radius:999px;font:700 10.5px var(--sans);text-transform:uppercase;letter-spacing:.06em}
@@ -756,6 +763,17 @@ body{background:var(--bg)}
 .side .nav-h{margin:14px 12px 4px;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--acc-rgb),.85)}
 .side nav:has(.nav-h) a{padding:7px 12px;font-size:13.5px}
 .side{overflow-y:auto}
+
+.bigscene.ga{height:auto;display:flex;flex-direction:column}
+.ga-stage{position:relative;height:clamp(360px,48vw,560px)}
+.ga-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ga-legend{margin:0;font:500 13px var(--sans);color:var(--dim)}
+.ga-legend b{color:var(--ink);font-weight:700}
+.ga-ctl{display:flex;gap:6px;margin-left:auto}
+.ga-ctl button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--dim);font:700 14px var(--sans);cursor:pointer;display:grid;place-items:center}
+.ga-ctl button:hover{border-color:var(--accent);color:var(--accent)}
+.ga-key{display:none}
+@media (max-width:520px){.ga-key{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;width:100%;margin:0;padding:0 0 0 18px;font:500 12px var(--sans);color:var(--ink)}.ga-key li::marker{color:var(--accent);font-weight:800}.ga-legend{font-size:12px}}
 /* ================= per-project skins =================
    html[data-skin] sets the palette and type; html[data-layout] changes the page structure.
    Layout rules only apply on wide screens; phones keep the slide-out menu. */
