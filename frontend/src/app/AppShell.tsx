@@ -87,8 +87,8 @@ export default function AppShell({ tabs, activeId, banner }: Props) {
         {banner}
         <div className="space-y-6">{current.node}</div>
         <footer className="mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
-          RedForge X is open source and is not a certified security product. Only scan systems you
-          own or are authorized to test.
+          RedForge X is not a certified security product. Only scan systems you own or are
+          authorized to test.
         </footer>
       </main>
     </div>
